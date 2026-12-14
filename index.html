@@ -1,0 +1,1167 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Rafael: Ajedrez, Países y Planetas</title>
+<style>
+:root{
+  --bg:#eef4fb; --bg2:#e3efe6; --card:#ffffff; --ink:#22304a; --muted:#5a6b84;
+  --line:#cfdceC; --blue:#4a7fb5; --blue-d:#35648f; --green:#4f9a6a; --green-d:#3c7d54;
+  --amber:#e0a83e; --rose:#c97b84; --violet:#7d7fc4; --soft:#f4f8fc;
+  --sq-l:#f0e2c8; --sq-d:#9db8a4; --sel:#f2c94c; --hint:#8fd0a8;
+  --shadow:0 4px 18px rgba(34,48,74,.10); --radius:20px;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#16202e;--bg2:#18281f;--card:#1f2c3d;--ink:#e8eff7;--muted:#a9bccd;--line:#33465e;
+  --blue:#6ea3d4;--blue-d:#8fb9e2;--green:#6fbf8d;--green-d:#8fd0a8;--soft:#24344a;
+  --sq-l:#d9c9a8;--sq-d:#6d8a76;--shadow:0 4px 18px rgba(0,0,0,.35)}
+}
+body.soft{--blue:#7d9bb8;--green:#82b394;--amber:#cdb27a;--rose:#c2a0a5;--violet:#9a9cc4;--sq-d:#a8bfae}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Verdana,Geneva,"Segoe UI",system-ui,sans-serif;background:linear-gradient(160deg,var(--bg),var(--bg2));color:var(--ink);line-height:1.55;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button{font:inherit;cursor:pointer;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:.65rem 1.1rem;font-weight:700}
+button:hover{border-color:var(--blue)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+button.good{background:var(--green);border-color:var(--green);color:#fff}
+button.warn{background:var(--soft)}
+button:disabled{opacity:.45;cursor:default}
+.wrap{max-width:1080px;margin:0 auto;padding:14px 14px 60px}
+header.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:2px solid var(--line)}
+.topin{max-width:1080px;margin:0 auto;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.topin .sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:.35rem .9rem;font-weight:800;min-height:44px}
+.topin button{min-height:44px;padding:.4rem .9rem}
+.hero{text-align:center;padding:26px 10px 6px}
+.hero h1{font-size:clamp(1.7rem,5vw,2.7rem);margin:.2rem 0;line-height:1.2}
+.hero p{color:var(--muted);max-width:640px;margin:.4rem auto;font-size:1.05rem}
+.en{color:var(--blue-d);font-weight:700}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:22px 0}
+.menu button{text-align:left;padding:20px;border-radius:var(--radius);box-shadow:var(--shadow);min-height:132px}
+.menu .ic{font-size:2.2rem;display:block;line-height:1.1}
+.menu .t{font-size:1.2rem;display:block;margin:.35rem 0 .15rem}
+.menu .d{font-weight:400;color:var(--muted);font-size:.95rem;display:block}
+section.page{display:none;background:var(--card);border:2px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:18px 0;scroll-margin-top:140px}
+section.page.on{display:block}
+section.page h2{margin:.1rem 0 .3rem;font-size:1.55rem}
+.sub{color:var(--muted);margin:.2rem 0 14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.row .sp{flex:1}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.tabs button[aria-pressed="true"]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.msg{background:var(--soft);border:2px solid var(--line);border-radius:14px;padding:12px 16px;margin:12px 0;font-size:1.05rem;min-height:56px}
+.msg b{color:var(--green-d)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.opts button{font-size:1.15rem;padding:16px 10px}
+.opts button.right{background:var(--green);color:#fff;border-color:var(--green)}
+.opts button.tryagain{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 18%,var(--card))}
+.qbig{font-size:clamp(1.5rem,5vw,2.3rem);font-weight:800;text-align:center;margin:16px 0}
+.helpbox{display:none;background:color-mix(in srgb,var(--green) 10%,var(--card));border:2px dashed var(--green);border-radius:14px;padding:14px 18px;margin:12px 0}
+.helpbox.on{display:block}
+.helpbox li{margin:.35rem 0}
+/* Chess */
+.chesswrap{display:grid;grid-template-columns:minmax(280px,520px) 1fr;gap:20px;align-items:start}
+@media(max-width:760px){.chesswrap{grid-template-columns:1fr}}
+.board{display:grid;grid-template-columns:repeat(8,1fr);border:6px solid #7a5c3e;border-radius:10px;overflow:hidden;aspect-ratio:1;max-width:520px;width:100%}
+.sq{border:none;border-radius:0;padding:0;min-height:0;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(1.5rem,7.5vw,2.6rem);line-height:1;position:relative}
+.sq.l{background:var(--sq-l)} .sq.d{background:var(--sq-d)}
+.sq.sel{box-shadow:inset 0 0 0 4px var(--sel)}
+.sq.hintmove::after{content:"";position:absolute;width:26%;height:26%;border-radius:50%;background:var(--hint);opacity:.9}
+.sq.hintcap::after{content:"";position:absolute;inset:4%;border:4px solid var(--hint);border-radius:50%}
+.sq.lastmove{box-shadow:inset 0 0 0 4px color-mix(in srgb,var(--blue) 65%,transparent)}
+.pw{color:#fff;text-shadow:0 1px 2px #333,0 0 3px #333}
+.pb{color:#222;text-shadow:0 1px 1px #fff8}
+.coords{display:flex;justify-content:space-around;max-width:520px;color:var(--muted);font-weight:700;padding:2px 6px}
+.piececards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.pcard{text-align:center;padding:16px 10px;border-radius:16px}
+.pcard .glyph{font-size:3rem;line-height:1.1;display:block}
+.pcard .es{font-size:1.15rem;display:block}
+.pcard .enw{color:var(--blue-d);font-size:1.05rem;display:block}
+.miniboard{display:grid;grid-template-columns:repeat(5,44px);gap:2px;justify-content:center;margin:14px auto}
+.miniboard div{width:44px;height:44px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;background:var(--soft);border:1px solid var(--line)}
+.miniboard .can{background:var(--hint)}
+.miniboard .me{background:var(--sel)}
+/* Countries */
+.balls{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:14px}
+.ball{text-align:center;padding:14px 6px;border-radius:16px}
+.ball .flag{width:74px;height:74px;margin:0 auto 8px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:3rem;background:radial-gradient(circle at 32% 28%,#ffffffcc,transparent 45%),var(--soft);border:3px solid var(--line);overflow:hidden}
+.ball .nm{display:block;font-weight:800}
+.ball .cap{display:block;color:var(--muted);font-size:.9rem;font-weight:400}
+.strat{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:560px;margin:14px auto}
+.strat button{min-height:74px;border-radius:12px;padding:6px 2px;font-size:.85rem;line-height:1.25}
+.strat .flag{font-size:1.7rem;display:block}
+.strat .mine{background:color-mix(in srgb,var(--green) 30%,var(--card));border-color:var(--green)}
+.strat .reach{border-color:var(--amber);border-width:3px}
+/* Planets */
+.sky{background:linear-gradient(180deg,#101c33,#1d3355);border-radius:16px;padding:22px 12px;color:#eaf2ff;overflow:hidden}
+.orbit{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:nowrap}
+.planet{border:none;background:none;color:#eaf2ff;padding:4px 2px;min-height:64px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.78rem;font-weight:700}
+.planet .orb{border-radius:50%;display:block;box-shadow:inset -6px -4px 10px rgba(0,0,0,.35)}
+.planet:hover .orb,.planet.sel .orb{outline:3px solid var(--sel)}
+.sun{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 38% 35%,#fff3b0,#f5b93f 65%,#e07b2a);flex:none}
+@media(max-width:640px){.orbit{flex-wrap:wrap;justify-content:center;gap:8px 2px}.planet{font-size:.72rem;flex:1 1 21%;min-width:0}.planet .orb{transform:scale(.82)}.sun{width:40px;height:40px;flex:none;margin:0 5%}}
+/* Math visuals */
+.groups{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:12px 0}
+.group{border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--card);text-align:center}
+.dots{font-size:1.35rem;letter-spacing:2px;max-width:180px;line-height:1.5}
+.fracbar{display:flex;max-width:420px;margin:12px auto;border:3px solid var(--ink);border-radius:8px;overflow:hidden}
+.fracbar div{flex:1;height:46px;border-right:2px solid var(--ink);background:var(--card)}
+.fracbar div:last-child{border-right:none}
+.fracbar div.fill{background:var(--amber)}
+.frac{display:inline-block;vertical-align:middle;text-align:center;margin:0 .15em}
+.frac .n{display:block;border-bottom:3px solid currentColor;padding:0 .35em;line-height:1.25}
+.frac .dn{display:block;padding:0 .35em;line-height:1.25}
+/* Platform */
+canvas#game{width:100%;height:auto;border-radius:16px;border:3px solid var(--line);display:block;background:#bfe3f2}
+.pad{display:flex;gap:10px;justify-content:center;margin:12px 0;flex-wrap:wrap}
+.pad button{min-width:84px;min-height:64px;font-size:1.3rem}
+.phrases{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.phrase{text-align:left;padding:16px;border-radius:16px}
+.phrase .enp{font-size:1.2rem;display:block}
+.phrase .esp{color:var(--muted);font-weight:400;display:block}
+footer{text-align:center;color:var(--muted);padding:10px;font-size:.95rem}
+.hidden{display:none!important}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#5b7fff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rafael Ajedrez">
+</head>
+<body>
+<header class="top"><div class="topin">
+  <span class="pill" id="starsPill" aria-label="Estrellas">⭐ 0</span>
+  <span class="sp"></span>
+  <button id="voiceBtn" aria-pressed="false">🔇 Voz: no</button>
+  <button id="softBtn" aria-pressed="false">🌿 Colores suaves</button>
+  <button id="homeBtn">🏠 Salir tranquilo</button>
+</div></header>
+
+<div class="wrap">
+  <div class="hero" id="hero">
+    <div style="font-size:2.6rem" aria-hidden="true">♞ 🌍 🪐</div>
+    <h1>Hola, Rafael</h1>
+    <p>Tu mundo tranquilo para jugar y aprender. Sin reloj, sin ruidos fuertes, sin perder. Podés deshacer, pedir ayuda y salir cuando quieras.</p>
+    <p class="en">Hello, Rafael. Your turn — vos elegís.</p>
+  </div>
+
+  <nav class="menu" id="mainMenu" aria-label="Juegos">
+    <button data-go="chess"><span class="ic">♞</span><span class="t">Ajedrez <span class="en">Chess</span></span><span class="d">Jugá contra la compu, aprendé jugadas y mates. El inglés aparece de a poco.</span></button>
+    <button data-go="countries"><span class="ic">🌍</span><span class="t">Países <span class="en">Countries</span></span><span class="d">Banderas, capitales y estrategia tranquila por turnos.</span></button>
+    <button data-go="planets"><span class="ic">🪐</span><span class="t">Planetas <span class="en">Planets</span></span><span class="d">El sistema solar, su orden, tamaños y datos curiosos.</span></button>
+    <button data-go="math"><span class="ic">🧮</span><span class="t">Matemáticas <span class="en">Maths</span></span><span class="d">Multiplicar, dividir y fracciones, con ayuda paso a paso.</span></button>
+    <button data-go="platform"><span class="ic">⭐</span><span class="t">Isla de las Estrellas</span><span class="d">Explorá, saltá y juntá estrellas respondiendo retos cortos.</span></button>
+    <button data-go="english"><span class="ic">💬</span><span class="t">Inglés suave <span class="en">Easy English</span></span><span class="d">Frases del juego, colores y números. Sin examen, sin presión.</span></button>
+  </nav>
+
+  <!-- CHESS -->
+  <section class="page" id="page-chess">
+    <h2>♞ Ajedrez · <span class="en">Chess</span></h2>
+    <p class="sub">Tocá una pieza tuya (blancas) y después la casilla a donde va. Los puntos verdes muestran a dónde puede ir. Si te equivocás, tocá <b>Deshacer</b>: no pasa nada.</p>
+    <div class="tabs" role="group" aria-label="Modo de ajedrez">
+      <button data-chessmode="play" aria-pressed="true">▶ Jugar · Play</button>
+      <button data-chessmode="learn" aria-pressed="false">♟ Las piezas · The pieces</button>
+      <button data-chessmode="openings" aria-pressed="false">📖 Aperturas · Openings</button>
+      <button data-chessmode="puzzles" aria-pressed="false">🎯 Mate en 1 · Mate in 1</button>
+    </div>
+
+    <div id="chess-play">
+      <div class="row">
+        <label for="level"><b>Nivel de la compu:</b></label>
+        <select id="level" style="min-height:48px;font:inherit;border-radius:12px;padding:.4rem .8rem;border:2px solid var(--line);background:var(--card);color:var(--ink)">
+          <option value="1">Muy tranquilo</option>
+          <option value="2" selected>Amable</option>
+          <option value="3">Pensador</option>
+        </select>
+        <span class="sp"></span>
+        <button id="undoBtn">↩ Deshacer</button>
+        <button id="hintBtn">💡 Pista · Hint</button>
+        <button id="newGameBtn" class="primary">Nueva partida</button>
+      </div>
+      <div class="chesswrap">
+        <div>
+          <div class="board" id="board" aria-label="Tablero de ajedrez"></div>
+          <div class="coords" aria-hidden="true"><span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span></div>
+        </div>
+        <div>
+          <div class="msg" id="chessMsg" aria-live="polite">Tu turno, Rafael. <span class="en">Your turn.</span> Tocá una pieza blanca.</div>
+          <div class="msg" id="wordCard">💬 Tocá cualquier pieza para saber su nombre en inglés. <span class="en">Tap a piece.</span></div>
+          <p class="sub">Frases del juego: <span class="en">Your turn</span> = tu turno · <span class="en">Good move!</span> = ¡buena jugada! · <span class="en">Check!</span> = ¡jaque! · <span class="en">Checkmate</span> = jaque mate.</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="chess-learn" class="hidden">
+      <p class="sub">Tocá una pieza: ves cómo se mueve y cómo se dice en inglés.</p>
+      <div class="piececards" id="pieceCards"></div>
+      <div id="pieceDetail"></div>
+    </div>
+
+    <div id="chess-openings" class="hidden">
+      <div class="row" id="openingBtns"></div>
+      <div class="chesswrap">
+        <div><div class="board" id="openingBoard"></div></div>
+        <div>
+          <div class="msg" id="openingMsg" aria-live="polite"></div>
+          <div class="row">
+            <button id="opPrev">◀ Anterior</button>
+            <button id="opNext" class="primary">Siguiente ▶</button>
+            <button id="opReset">↩ Empezar de nuevo</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="chess-puzzles" class="hidden">
+      <div class="row"><b id="puzzleTitle"></b><span class="sp"></span>
+        <button id="puzzleHint">💡 Ayuda</button>
+        <button id="puzzleReset">↩ Intentar de nuevo</button>
+        <button id="puzzleNext" class="primary">Otro desafío ▶</button>
+      </div>
+      <div class="chesswrap">
+        <div><div class="board" id="puzzleBoard"></div></div>
+        <div><div class="msg" id="puzzleMsg" aria-live="polite"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COUNTRIES -->
+  <section class="page" id="page-countries">
+    <h2>🌍 Países · <span class="en">Countries</span></h2>
+    <p class="sub">Bolas de países tranquilas: acá nadie se burla y nada explota. Se gana sabiendo cosas.</p>
+    <div class="tabs">
+      <button data-cmode="explore" aria-pressed="true">🔎 Explorar</button>
+      <button data-cmode="quiz" aria-pressed="false">❓ Quiz de países</button>
+      <button data-cmode="strategy" aria-pressed="false">🗺 Estrategia tranquila</button>
+      <button data-cmode="history" aria-pressed="false">📜 Historias del mundo</button>
+    </div>
+    <div id="c-explore">
+      <p class="sub">Tocá un país para ver su capital y un dato curioso.</p>
+      <div class="balls" id="balls"></div>
+      <div class="msg" id="countryMsg" aria-live="polite">Tocá una bola de país. <span class="en">Tap a country.</span></div>
+    </div>
+    <div id="c-quiz" class="hidden">
+      <div class="qbig" id="cq"></div>
+      <div class="opts" id="copts"></div>
+      <div class="msg" id="cmsg" aria-live="polite"></div>
+      <div class="row"><button id="chelp">💡 Ayuda</button><span class="sp"></span><button id="cnext" class="primary">Otra pregunta ▶</button></div>
+      <div class="helpbox" id="chelpbox"></div>
+    </div>
+    <div id="c-strategy" class="hidden">
+      <p class="sub">Sos <b>Paraguay 🇵🇾</b>. Tocá un territorio vecino (borde amarillo) y respondé una pregunta para sumarlo a tu equipo de amigos. Sin violencia: ganás con geografía y mates.</p>
+      <div class="strat" id="strat"></div>
+      <div class="msg" id="stratMsg" aria-live="polite"></div>
+      <div id="stratQ" class="hidden">
+        <div class="qbig" id="stratQText" style="font-size:1.4rem"></div>
+        <div class="opts" id="stratOpts"></div>
+      </div>
+      <div class="row"><button id="stratReset">↩ Empezar de nuevo</button></div>
+    </div>
+    <div id="c-history" class="hidden">
+      <p class="sub">Datos cortos y tranquilos sobre guerras y acuerdos de paz del mundo. Tocá «Otro dato» cuando quieras.</p>
+      <div class="msg" id="histMsg" style="font-size:1.15rem"></div>
+      <div class="row"><button id="histNext" class="primary">Otro dato ▶</button></div>
+    </div>
+  </section>
+
+  <!-- PLANETS -->
+  <section class="page" id="page-planets">
+    <h2>🪐 Planetas · <span class="en">Planets</span></h2>
+    <p class="sub">Tocá un planeta para conocerlo. Están en orden desde el Sol.</p>
+    <div class="sky"><div class="orbit" id="orbit"></div></div>
+    <div class="msg" id="planetMsg" aria-live="polite">Tocá un planeta. <span class="en">Tap a planet.</span></div>
+    <h3>Quiz espacial · <span class="en">Space quiz</span></h3>
+    <div class="qbig" id="pq" style="font-size:1.4rem"></div>
+    <div class="opts" id="popts"></div>
+    <div class="msg" id="pmsg" aria-live="polite"></div>
+    <div class="row"><button id="phelp">💡 Ayuda</button><span class="sp"></span><button id="pnext" class="primary">Otra pregunta ▶</button></div>
+    <div class="helpbox" id="phelpbox"></div>
+  </section>
+
+  <!-- MATH -->
+  <section class="page" id="page-math">
+    <h2>🧮 Matemáticas · <span class="en">Maths</span></h2>
+    <p class="sub">Cuentas de 4.º grado, sin reloj. Si no sabés, tocá <b>«No sé, ayudame»</b> y lo vemos paso a paso con dibujos.</p>
+    <div class="tabs" id="mathTabs">
+      <button data-math="mix" aria-pressed="true">🎲 Mezcla</button>
+      <button data-math="mul" aria-pressed="false">✖ Multiplicar</button>
+      <button data-math="div" aria-pressed="false">➗ Dividir</button>
+      <button data-math="frac" aria-pressed="false">🍕 Fracciones</button>
+      <button data-math="word" aria-pressed="false">📖 Problemas</button>
+    </div>
+    <div class="qbig" id="mq"></div>
+    <div id="mvisual"></div>
+    <div class="opts" id="mopts"></div>
+    <div class="msg" id="mmsg" aria-live="polite"></div>
+    <div class="helpbox" id="mhelpbox"></div>
+    <div class="row">
+      <button id="mhelp" class="warn">🙋 No sé, ayudame</button>
+      <span class="sp"></span>
+      <button id="mnext" class="primary">Otra cuenta ▶</button>
+    </div>
+  </section>
+
+  <!-- PLATFORM -->
+  <section class="page" id="page-platform">
+    <h2>⭐ Isla de las Estrellas</h2>
+    <p class="sub">Explorá la isla con Milo, el explorador. Juntá estrellas: cada una te hace una pregunta corta. Si caés, volvés a un lugar seguro. Acá no se pierde.</p>
+    <canvas id="game" width="960" height="420" aria-label="Juego de plataformas"></canvas>
+    <div class="pad">
+      <button id="btnLeft" aria-label="Izquierda">◀</button>
+      <button id="btnJump" aria-label="Saltar">⬆ Saltar</button>
+      <button id="btnRight" aria-label="Derecha">▶</button>
+    </div>
+    <p class="sub" style="text-align:center">En la compu también: flechas ← → y ↑ o espacio para saltar. Estrellas de la isla: <b id="isleStars">0 / 6</b></p>
+    <div id="isleQ" class="hidden">
+      <div class="qbig" id="isleQText" style="font-size:1.4rem"></div>
+      <div class="opts" id="isleOpts"></div>
+      <div class="msg" id="isleMsg" aria-live="polite"></div>
+      <div class="row"><button id="isleSkip">Seguir explorando sin esta estrella</button></div>
+    </div>
+    <div class="row"><button id="isleReset">↩ Empezar la isla de nuevo</button></div>
+  </section>
+
+  <!-- ENGLISH -->
+  <section class="page" id="page-english">
+    <h2>💬 Inglés suave · <span class="en">Easy English</span></h2>
+    <p class="sub">Solo para mirar, tocar y escuchar si querés. No hay examen y equivocarse no pasa nada.</p>
+    <h3>Frases del juego · Game phrases</h3>
+    <div class="phrases" id="phrases"></div>
+    <h3>Colores y números · Colours and numbers</h3>
+    <div class="phrases" id="words"></div>
+    <h3>Mini quiz tranquilo</h3>
+    <div class="qbig" id="eq" style="font-size:1.4rem"></div>
+    <div class="opts" id="eopts"></div>
+    <div class="msg" id="emsg" aria-live="polite"></div>
+    <div class="row"><button id="ehelp">💡 Ayuda</button><span class="sp"></span><button id="enext" class="primary">Otra palabra ▶</button></div>
+    <div class="helpbox" id="ehelpbox"></div>
+  </section>
+
+  <footer>Hecho para Rafael · Sin reloj, sin ruidos fuertes, sin perder. Las estrellas duran mientras la app está abierta.</footer>
+</div>
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var rnd=function(n){return Math.floor(Math.random()*n)};
+var pick=function(a){return a[rnd(a.length)]};
+var shuffle=function(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=rnd(i+1),t=a[i];a[i]=a[j];a[j]=t}return a};
+var stars=0;
+function addStar(n){stars+=(n||1);$("starsPill").textContent="⭐ "+stars}
+var PRAISE=["¡Muy bien, Rafael!","¡Buena jugada! Good move!","¡Eso es! Well done!","¡Genial! Great!","¡Perfecto! Perfect!"];
+var GENTLE=["Casi. Probá otra vez, tranquilo.","No pasa nada. Miralo de nuevo.","Buen intento. ¿Querés una ayuda?"];
+/* Voice: off by default, only when Rafael turns it on */
+var voiceOn=false;
+$("voiceBtn").onclick=function(){voiceOn=!voiceOn;this.textContent=voiceOn?"🔊 Voz: sí":"🔇 Voz: no";this.setAttribute("aria-pressed",voiceOn);if(voiceOn)speak("Hello Rafael","en-US");else if(window.speechSynthesis)speechSynthesis.cancel()};
+function speak(text,lang){if(!voiceOn||!window.speechSynthesis)return;try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.lang=lang||"es-ES";u.rate=.85;u.volume=.8;speechSynthesis.speak(u)}catch(e){}}
+$("softBtn").onclick=function(){var on=document.body.classList.toggle("soft");this.setAttribute("aria-pressed",on)};
+function go(name){
+  var pages=document.querySelectorAll("section.page");
+  for(var i=0;i<pages.length;i++)pages[i].classList.remove("on");
+  if(name){$("page-"+name).classList.add("on");$("page-"+name).scrollIntoView({behavior:"smooth",block:"start"})}
+  else window.scrollTo({top:0,behavior:"smooth"});
+  if(name==="platform")startPlatform(); else stopPlatform();
+}
+document.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){go(b.getAttribute("data-go"))}});
+$("homeBtn").onclick=function(){go(null)};
+function makeQuiz(optsEl,options,correct,onRight,msgEl){
+  optsEl.innerHTML="";
+  shuffle(options).forEach(function(opt){
+    var b=document.createElement("button");b.innerHTML=opt;
+    b.onclick=function(){
+      if(String(opt)===String(correct)){b.classList.add("right");msgEl.innerHTML="<b>"+pick(PRAISE)+"</b>";addStar(1);onRight&&onRight()}
+      else{b.classList.add("tryagain");msgEl.textContent=pick(GENTLE)}
+    };
+    optsEl.appendChild(b);
+  });
+}
+function numOptions(ans,spread){
+  var s=[ans];while(s.length<4){var v=ans+(rnd(spread*2+1)-spread);if(v>=0&&s.indexOf(v)<0)s.push(v)}return s;
+}
+
+/* ================= CHESS ENGINE ================= */
+var GLYPH={k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"};
+var PIECE_ES={k:"Rey",q:"Dama",r:"Torre",b:"Alfil",n:"Caballo",p:"Peón"};
+var PIECE_EN={k:"King",q:"Queen",r:"Rook",b:"Bishop",n:"Knight",p:"Pawn"};
+var VAL={p:100,n:320,b:330,r:500,q:900,k:0};
+function startState(){
+  var back=["r","n","b","q","k","b","n","r"],b=new Array(64).fill(null);
+  for(var i=0;i<8;i++){b[i]={t:back[i],c:"b"};b[8+i]={t:"p",c:"b"};b[48+i]={t:"p",c:"w"};b[56+i]={t:back[i],c:"w"}}
+  return{b:b,turn:"w",ep:-1,castle:{wK:1,wQ:1,bK:1,bQ:1}};
+}
+function cloneState(s){return{b:s.b.slice(),turn:s.turn,ep:s.ep,castle:{wK:s.castle.wK,wQ:s.castle.wQ,bK:s.castle.bK,bQ:s.castle.bQ}}}
+var KN=[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+var K8=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+var DIAG=[[-1,-1],[-1,1],[1,-1],[1,1]],STRAIGHT=[[-1,0],[1,0],[0,-1],[0,1]];
+function inside(r,c){return r>=0&&r<8&&c>=0&&c<8}
+function attacked(b,sq,by){
+  var r=Math.floor(sq/8),c=sq%8,i,rr,cc,p;
+  var pr=by==="w"?r+1:r-1;
+  for(i=-1;i<=1;i+=2){cc=c+i;if(inside(pr,cc)){p=b[pr*8+cc];if(p&&p.c===by&&p.t==="p")return true}}
+  for(i=0;i<8;i++){rr=r+KN[i][0];cc=c+KN[i][1];if(inside(rr,cc)){p=b[rr*8+cc];if(p&&p.c===by&&p.t==="n")return true}}
+  for(i=0;i<8;i++){rr=r+K8[i][0];cc=c+K8[i][1];if(inside(rr,cc)){p=b[rr*8+cc];if(p&&p.c===by&&p.t==="k")return true}}
+  var dirs=[[DIAG,"b"],[STRAIGHT,"r"]];
+  for(var d=0;d<2;d++)for(i=0;i<4;i++){rr=r;cc=c;while(true){rr+=dirs[d][0][i][0];cc+=dirs[d][0][i][1];if(!inside(rr,cc))break;p=b[rr*8+cc];if(p){if(p.c===by&&(p.t===dirs[d][1]||p.t==="q"))return true;break}}}
+  return false;
+}
+function kingSq(b,color){for(var i=0;i<64;i++)if(b[i]&&b[i].t==="k"&&b[i].c===color)return i;return -1}
+function inCheck(s,color){return attacked(s.b,kingSq(s.b,color),color==="w"?"b":"w")}
+function pseudoMoves(s,color){
+  var moves=[],b=s.b;
+  for(var sq=0;sq<64;sq++){var p=b[sq];if(!p||p.c!==color)continue;
+    var r=Math.floor(sq/8),c=sq%8,i,rr,cc,to,q;
+    function add(to,extra){var m={from:sq,to:to,piece:p.t,capture:b[to]?b[to].t:null};if(extra)for(var k in extra)m[k]=extra[k];moves.push(m)}
+    if(p.t==="p"){
+      var dir=color==="w"?-1:1,startRow=color==="w"?6:1,promoRow=color==="w"?0:7;
+      to=(r+dir)*8+c;
+      if(inside(r+dir,c)&&!b[to]){add(to,r+dir===promoRow?{promo:"q"}:null);
+        var to2=(r+2*dir)*8+c;
+        if(r===startRow&&!b[to2])add(to2,{double:1});}
+      for(i=-1;i<=1;i+=2){rr=r+dir;cc=c+i;if(!inside(rr,cc))continue;to=rr*8+cc;q=b[to];
+        if(q&&q.c!==color)add(to,rr===promoRow?{promo:"q"}:null);
+        else if(to===s.ep)add(to,{epCap:1,capture:"p"});}
+    }else if(p.t==="n"||p.t==="k"){
+      var offs=p.t==="n"?KN:K8;
+      for(i=0;i<8;i++){rr=r+offs[i][0];cc=c+offs[i][1];if(!inside(rr,cc))continue;to=rr*8+cc;q=b[to];if(!q||q.c!==color)add(to)}
+      if(p.t==="k"){
+        var home=color==="w"?60:4,enemy=color==="w"?"b":"w";
+        if(sq===home&&!attacked(b,home,enemy)){
+          var K=color==="w"?"wK":"bK",Q=color==="w"?"wQ":"bQ";
+          if(s.castle[K]&&!b[home+1]&&!b[home+2]&&b[home+3]&&b[home+3].t==="r"&&!attacked(b,home+1,enemy)&&!attacked(b,home+2,enemy))add(home+2,{castle:"K"});
+          if(s.castle[Q]&&!b[home-1]&&!b[home-2]&&!b[home-3]&&b[home-4]&&b[home-4].t==="r"&&!attacked(b,home-1,enemy)&&!attacked(b,home-2,enemy))add(home-2,{castle:"Q"});
+        }
+      }
+    }else{
+      var dirs=p.t==="b"?DIAG:p.t==="r"?STRAIGHT:DIAG.concat(STRAIGHT);
+      for(i=0;i<dirs.length;i++){rr=r;cc=c;while(true){rr+=dirs[i][0];cc+=dirs[i][1];if(!inside(rr,cc))break;to=rr*8+cc;q=b[to];
+        if(!q)add(to);else{if(q.c!==color)add(to);break}}}
+    }
+  }
+  return moves;
+}
+function applyMove(s,m){
+  var ns=cloneState(s),p=ns.b[m.from];
+  ns.b[m.from]=null;
+  if(m.epCap)ns.b[m.to+(p.c==="w"?8:-8)]=null;
+  ns.b[m.to]=m.promo?{t:m.promo,c:p.c}:p;
+  if(m.castle==="K"){ns.b[m.to-1]=ns.b[m.to+1];ns.b[m.to+1]=null}
+  if(m.castle==="Q"){ns.b[m.to+1]=ns.b[m.to-2];ns.b[m.to-2]=null}
+  if(p.t==="k"){if(p.c==="w"){ns.castle.wK=0;ns.castle.wQ=0}else{ns.castle.bK=0;ns.castle.bQ=0}}
+  if(m.from===63||m.to===63)ns.castle.wK=0; if(m.from===56||m.to===56)ns.castle.wQ=0;
+  if(m.from===7||m.to===7)ns.castle.bK=0; if(m.from===0||m.to===0)ns.castle.bQ=0;
+  ns.ep=m.double?(m.from+m.to)/2:-1;
+  ns.turn=p.c==="w"?"b":"w";
+  return ns;
+}
+function legalMoves(s,color){
+  return pseudoMoves(s,color).filter(function(m){var ns=applyMove(s,m);return !inCheck(ns,color)});
+}
+function evaluate(s){
+  var score=0;
+  for(var i=0;i<64;i++){var p=s.b[i];if(!p)continue;
+    var r=Math.floor(i/8),c=i%8,center=(3.5-Math.abs(3.5-r))+(3.5-Math.abs(3.5-c));
+    var v=VAL[p.t]+(p.t==="n"||p.t==="b"?center*6:p.t==="p"?(p.c==="w"?6-r:r-1)*8:center*2);
+    score+=p.c==="w"?v:-v;}
+  return score;
+}
+function search(s,depth){
+  var moves=legalMoves(s,s.turn);
+  if(!moves.length)return inCheck(s,s.turn)?(s.turn==="w"?-100000:100000):0;
+  if(depth===0)return evaluate(s);
+  var best=s.turn==="w"?-1e9:1e9;
+  for(var i=0;i<moves.length;i++){var v=search(applyMove(s,moves[i]),depth-1);
+    if(s.turn==="w")best=Math.max(best,v);else best=Math.min(best,v);}
+  return best;
+}
+function bestMove(s,depth){
+  var moves=legalMoves(s,s.turn);if(!moves.length)return null;
+  var scored=moves.map(function(m){return{m:m,v:search(applyMove(s,m),depth-1)}});
+  scored.sort(function(a,b){return s.turn==="w"?b.v-a.v:a.v-b.v});
+  return scored;
+}
+function sqName(sq){return "abcdefgh"[sq%8]+(8-Math.floor(sq/8))}
+function moveText(m){return PIECE_ES[m.piece]+" ("+PIECE_EN[m.piece]+") "+sqName(m.from)+" → "+sqName(m.to)+(m.capture?" y captura "+PIECE_ES[m.capture]:"")+(m.promo?" y se convierte en Dama (Queen)":"")+(m.castle?" — enroque":"")}
+function renderBoard(el,s,opts){
+  opts=opts||{};el.innerHTML="";
+  for(var sq=0;sq<64;sq++){
+    var r=Math.floor(sq/8),c=sq%8,p=s.b[sq];
+    var b=document.createElement("button");
+    b.className="sq "+(((r+c)%2===0)?"l":"d");
+    if(opts.selected===sq)b.classList.add("sel");
+    if(opts.last&&(opts.last.from===sq||opts.last.to===sq))b.classList.add("lastmove");
+    if(opts.targets&&opts.targets.indexOf(sq)>=0)b.classList.add(p?"hintcap":"hintmove");
+    if(p){var sp=document.createElement("span");sp.className=p.c==="w"?"pw":"pb";sp.textContent=GLYPH[p.t];b.appendChild(sp);
+      b.setAttribute("aria-label",sqName(sq)+" "+PIECE_ES[p.t]+" "+(p.c==="w"?"blanco":"negro"));}
+    else b.setAttribute("aria-label",sqName(sq)+" vacía");
+    (function(sq){b.onclick=function(){opts.onTap&&opts.onTap(sq)}})(sq);
+    el.appendChild(b);
+  }
+}
+
+/* ---- Play vs computer ---- */
+var game=startState(),gameHistory=[],selected=-1,lastMove=null,thinking=false,gameOver=false;
+function myTargets(){if(selected<0)return[];return legalMoves(game,"w").filter(function(m){return m.from===selected}).map(function(m){return m.to})}
+function drawGame(){renderBoard($("board"),game,{selected:selected,targets:myTargets(),last:lastMove,onTap:tapSquare})}
+function wordCard(p){
+  if(!p)return;
+  $("wordCard").innerHTML="💬 "+GLYPH[p.t]+" <b>"+PIECE_ES[p.t]+"</b> en inglés se dice <span class='en'>"+PIECE_EN[p.t]+"</span>. Tocá de nuevo para escucharlo.";
+  speak(PIECE_EN[p.t],"en-US");
+}
+function tapSquare(sq){
+  if(thinking||gameOver||game.turn!=="w")return;
+  var p=game.b[sq];
+  if(selected>=0){
+    var m=legalMoves(game,"w").filter(function(x){return x.from===selected&&x.to===sq})[0];
+    if(m){gameHistory.push({s:game,last:lastMove});game=applyMove(game,m);lastMove=m;selected=-1;drawGame();afterMove(m,"w");return}
+  }
+  if(p){wordCard(p);if(p.c==="w"){selected=sq;drawGame()}}
+}
+function afterMove(m,who){
+  var next=game.turn,moves=legalMoves(game,next),check=inCheck(game,next);
+  if(!moves.length){
+    gameOver=true;
+    if(check)$("chessMsg").innerHTML=who==="w"
+      ?"<b>¡Jaque mate! Checkmate!</b> Ganaste, Rafael. ⭐ Podés jugar otra partida o deshacer para seguir explorando."
+      :"La compu hizo jaque mate esta vez. <span class='en'>Checkmate.</span> No pasa nada: tocá <b>Deshacer</b> y probá otra jugada, o empezá una partida nueva.";
+    else $("chessMsg").innerHTML="<b>Empate tranquilo.</b> <span class='en'>Draw.</span> Nadie perdió. Podés deshacer o empezar de nuevo.";
+    if(who==="w"&&check)addStar(3);
+    return;
+  }
+  if(who==="w"){
+    $("chessMsg").innerHTML="<b>"+pick(PRAISE)+"</b> Jugaste "+moveText(m)+"."+(check?" <span class='en'>Check!</span> ¡Jaque!":"")+" Ahora piensa la compu…";
+    thinking=true;
+    setTimeout(function(){
+      var level=+$("level").value,scored=bestMove(game,level===3?2:1),choice;
+      if(level===1&&Math.random()<0.65)choice=pick(scored.slice(0,Math.min(8,scored.length))).m;
+      else if(level===2&&Math.random()<0.3)choice=pick(scored.slice(0,Math.min(4,scored.length))).m;
+      else choice=scored[0].m;
+      gameHistory.push({s:game,last:lastMove});
+      game=applyMove(game,choice);lastMove=choice;thinking=false;drawGame();
+      var myMoves=legalMoves(game,"w"),myCheck=inCheck(game,"w");
+      if(!myMoves.length){afterMove(choice,"b");return}
+      $("chessMsg").innerHTML="La compu jugó "+moveText(choice)+"."+(myCheck?" <b>¡Jaque! <span class='en'>Check!</span></b> Tu rey necesita moverse o protegerse. Podés pedir una pista.":"")+" <b>Tu turno.</b> <span class='en'>Your turn.</span>";
+    },650);
+  }
+}
+$("undoBtn").onclick=function(){
+  if(thinking||!gameHistory.length){$("chessMsg").textContent="Todavía no hay jugadas para deshacer. Tu turno, Rafael.";return}
+  var steps=game.turn==="w"&&gameHistory.length>=2?2:1,prev=null;
+  for(var i=0;i<steps;i++)prev=gameHistory.pop();
+  game=prev.s;lastMove=prev.last;selected=-1;gameOver=false;drawGame();
+  $("chessMsg").innerHTML="Listo, deshecho. <span class='en'>Your turn.</span> Probá otra jugada, sin apuro.";
+};
+$("hintBtn").onclick=function(){
+  if(thinking||gameOver||game.turn!=="w")return;
+  var scored=bestMove(game,2);if(!scored||!scored.length)return;
+  var m=scored[0].m;selected=m.from;drawGame();
+  $("chessMsg").innerHTML="💡 Una buena jugada: <b>"+moveText(m)+"</b>. La pieza ya está marcada; tocá la casilla verde. Si querés, también podés jugar otra.";
+};
+$("newGameBtn").onclick=function(){
+  game=startState();gameHistory=[];selected=-1;lastMove=null;thinking=false;gameOver=false;drawGame();
+  $("chessMsg").innerHTML="Partida nueva. <span class='en'>Your turn, Rafael.</span> Tocá una pieza blanca.";
+};
+drawGame();
+
+/* ---- Learn pieces ---- */
+var PIECE_INFO={
+  k:"Se mueve 1 casilla para cualquier lado. Es la pieza más importante: hay que cuidarlo.",
+  q:"La más fuerte: se mueve como torre y alfil juntos, todas las casillas que quiera.",
+  r:"Se mueve en línea recta: arriba, abajo y a los costados.",
+  b:"Se mueve en diagonal, siempre por casillas de su mismo color.",
+  n:"Salta en forma de L: 2 casillas y 1 al costado. Puede saltar sobre otras piezas.",
+  p:"Avanza 1 casilla (2 la primera vez) y captura en diagonal. Al llegar al final se convierte en dama."
+};
+Object.keys(PIECE_INFO).forEach(function(t){
+  var b=document.createElement("button");b.className="pcard";
+  b.innerHTML="<span class='glyph'>"+GLYPH[t]+"</span><span class='es'>"+PIECE_ES[t]+"</span><span class='enw'>"+PIECE_EN[t]+"</span>";
+  b.onclick=function(){
+    speak(PIECE_EN[t],"en-US");
+    var s={b:new Array(64).fill(null),turn:"w",ep:-1,castle:{}};
+    var center=27;s.b[center]={t:t,c:"w"};
+    if(t==="p")s.b[18]={t:"p",c:"b"};
+    var targets=pseudoMoves(s,"w").filter(function(m){return m.from===center}).map(function(m){return m.to});
+    var html="<div class='msg'><b>"+PIECE_ES[t]+" · <span class='en'>"+PIECE_EN[t]+"</span></b><br>"+PIECE_INFO[t]+"</div><div class='miniboard'>";
+    for(var r=1;r<=5;r++)for(var c=1;c<=5;c++){var sq=r*8+c;
+      html+="<div class='"+(sq===center?"me":targets.indexOf(sq)>=0?"can":"")+"'>"+(sq===center?GLYPH[t]:(s.b[sq]?GLYPH[s.b[sq].t]:""))+"</div>";}
+    $("pieceDetail").innerHTML=html+"</div><p class='sub' style='text-align:center'>Las casillas verdes son a dónde puede ir.</p>";
+  };
+  $("pieceCards").appendChild(b);
+});
+
+/* ---- Openings ---- */
+var OPENINGS=[
+ {name:"Italiana · Italian Game",moves:["e2e4","e7e5","g1f3","b8c6","f1c4","f8c5","c2c3","g8f6","d2d3"],
+  notes:["Empezamos ocupando el centro con el peón.","Las negras hacen lo mismo.","El caballo ataca el peón del centro.","Las negras defienden con su caballo.","El alfil apunta al punto débil f7.","Las negras sacan su alfil también.","Preparamos avanzar el peón d.","Las negras desarrollan su caballo.","Centro tranquilo y piezas listas. ¡Muy bien!"]},
+ {name:"Londres · London System",moves:["d2d4","d7d5","c1f4","g8f6","e2e3","e7e6","g1f3","c7c5","c2c3"],
+  notes:["Peón al centro, paso firme.","Las negras responden en el centro.","El alfil sale antes de cerrar la puerta: esa es la idea de Londres.","Caballo negro al centro.","Abrimos camino al otro alfil.","Las negras hacen lo mismo.","Caballo blanco a su casilla favorita.","Las negras presionan el centro.","Apoyamos nuestro peón. Posición sólida y tranquila."]},
+ {name:"Española · Ruy López",moves:["e2e4","e7e5","g1f3","b8c6","f1b5","a7a6","b5a4","g8f6","e1g1"],
+  notes:["Peón al centro.","Las negras ocupan el centro.","El caballo ataca el peón e5.","Las negras lo defienden.","El alfil presiona al caballo que defiende. Esta es la Española.","Las negras preguntan al alfil qué hace ahí.","El alfil se retira, pero sigue presionando.","Las negras atacan tu peón e4.","Enroque: tu rey queda seguro. ¡Gran apertura!"]}
+];
+var opIdx=0,opStep=0;
+function uciMove(s,uci){
+  var from="abcdefgh".indexOf(uci[0])+(8-+uci[1])*8,to="abcdefgh".indexOf(uci[2])+(8-+uci[3])*8;
+  return legalMoves(s,s.turn).filter(function(m){return m.from===from&&m.to===to})[0];
+}
+function drawOpening(){
+  var op=OPENINGS[opIdx],s=startState(),last=null;
+  for(var i=0;i<opStep;i++){var m=uciMove(s,op.moves[i]);s=applyMove(s,m);last=m}
+  renderBoard($("openingBoard"),s,{last:last,onTap:function(sq){if(s.b[sq])speak(PIECE_EN[s.b[sq].t],"en-US")}});
+  $("openingMsg").innerHTML="<b>"+op.name+"</b> — paso "+opStep+" de "+op.moves.length+"<br>"+
+    (opStep===0?"Tocá «Siguiente» para ver la primera jugada.":op.notes[opStep-1]);
+}
+OPENINGS.forEach(function(op,i){
+  var b=document.createElement("button");b.textContent=op.name;
+  b.onclick=function(){opIdx=i;opStep=0;drawOpening()};
+  $("openingBtns").appendChild(b);
+});
+$("opNext").onclick=function(){if(opStep<OPENINGS[opIdx].moves.length){opStep++;drawOpening();if(opStep===OPENINGS[opIdx].moves.length)addStar(1)}};
+$("opPrev").onclick=function(){if(opStep>0){opStep--;drawOpening()}};
+$("opReset").onclick=function(){opStep=0;drawOpening()};
+drawOpening();
+
+/* ---- Mate in 1 puzzles ---- */
+function fromFen(fen){
+  var s={b:new Array(64).fill(null),turn:"w",ep:-1,castle:{wK:0,wQ:0,bK:0,bQ:0}},rows=fen.split("/");
+  rows.forEach(function(row,r){var c=0;row.split("").forEach(function(ch){
+    if(/\d/.test(ch))c+=+ch;else{s.b[r*8+c]={t:ch.toLowerCase(),c:ch===ch.toUpperCase()?"w":"b"};c++}});});
+  return s;
+}
+var PUZZLES=[
+ {fen:"6k1/5ppp/8/8/8/8/5PPP/4R1K1",title:"La torre entra",hint:"Tu torre de e1 puede subir hasta el fondo del tablero.",done:"¡Mate con la torre! Rook checkmate! ⭐"},
+ {fen:"7k/5Qpp/8/8/8/8/6PP/6K1",title:"La dama cierra la puerta",hint:"La dama puede ir a la última fila y tapar la salida del rey.",done:"¡Mate con la dama! Queen checkmate! ⭐"},
+ {fen:"6k1/5ppp/8/8/8/8/8/3Q2K1",title:"Dama al fondo",hint:"La dama de d1 puede subir en línea recta hasta d8.",done:"¡Jaque mate! Checkmate! ⭐"},
+ {fen:"7k/5Ppp/8/8/8/8/8/6K1",title:"El peón se convierte",hint:"Tu peón de f7 está a un paso de convertirse en dama.",done:"¡El peón se convirtió en dama y es mate! Pawn becomes queen! ⭐"}
+];
+var puzIdx=0,puzState=null,puzSel=-1,puzDone=false;
+function drawPuzzle(){
+  var pz=PUZZLES[puzIdx];
+  $("puzzleTitle").textContent="Desafío "+(puzIdx+1)+" de "+PUZZLES.length+": "+pz.title;
+  var targets=puzSel>=0?legalMoves(puzState,"w").filter(function(m){return m.from===puzSel}).map(function(m){return m.to}):[];
+  renderBoard($("puzzleBoard"),puzState,{selected:puzSel,targets:targets,onTap:tapPuzzle});
+}
+function loadPuzzle(){
+  puzState=fromFen(PUZZLES[puzIdx].fen);puzSel=-1;puzDone=false;
+  $("puzzleMsg").innerHTML="Blancas juegan y dan <b>mate en 1</b>. <span class='en'>White to play. Mate in one!</span> Sin apuro: si no sale, deshacés con «Intentar de nuevo».";
+  drawPuzzle();
+}
+function tapPuzzle(sq){
+  if(puzDone)return;
+  var p=puzState.b[sq];
+  if(puzSel>=0){
+    var m=legalMoves(puzState,"w").filter(function(x){return x.from===puzSel&&x.to===sq})[0];
+    if(m){
+      var ns=applyMove(puzState,m),blackMoves=legalMoves(ns,"b");
+      if(inCheck(ns,"b")&&!blackMoves.length){
+        puzState=ns;puzSel=-1;puzDone=true;drawPuzzle();addStar(2);
+        $("puzzleMsg").innerHTML="<b>"+PUZZLES[puzIdx].done+"</b> Tocá «Otro desafío» cuando quieras.";
+      }else{
+        $("puzzleMsg").innerHTML="Esa jugada es buena, pero todavía no es mate. <span class='en'>Try again.</span> Probá otra: el tablero no se movió.";
+        puzSel=-1;drawPuzzle();
+      }
+      return;
+    }
+  }
+  if(p&&p.c==="w"){puzSel=sq;speak(PIECE_EN[p.t],"en-US");drawPuzzle()}
+}
+$("puzzleHint").onclick=function(){$("puzzleMsg").innerHTML="💡 "+PUZZLES[puzIdx].hint};
+$("puzzleReset").onclick=loadPuzzle;
+$("puzzleNext").onclick=function(){puzIdx=(puzIdx+1)%PUZZLES.length;loadPuzzle()};
+loadPuzzle();
+document.querySelectorAll("[data-chessmode]").forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll("[data-chessmode]").forEach(function(x){x.setAttribute("aria-pressed","false")});
+    b.setAttribute("aria-pressed","true");
+    ["play","learn","openings","puzzles"].forEach(function(m){$("chess-"+m).classList.toggle("hidden",m!==b.getAttribute("data-chessmode"))});
+  };
+});
+</script>
+<script>
+"use strict";
+/* ================= COUNTRIES ================= */
+var COUNTRIES=[
+ ["Paraguay","Paraguay","🇵🇾","Asunción","América del Sur","Su bandera tiene un escudo distinto de cada lado."],
+ ["Argentina","Argentina","🇦🇷","Buenos Aires","América del Sur","Tiene la montaña más alta de América: el Aconcagua."],
+ ["Brasil","Brazil","🇧🇷","Brasilia","América del Sur","Es el país más grande de América del Sur y tiene el río Amazonas."],
+ ["Chile","Chile","🇨🇱","Santiago","América del Sur","Es un país muy largo y finito, como una cinta junto al mar."],
+ ["Perú","Peru","🇵🇪","Lima","América del Sur","Ahí está Machu Picchu, una ciudad antigua en las montañas."],
+ ["Bolivia","Bolivia","🇧🇴","Sucre","América del Sur","Tiene el salar más grande del mundo, todo blanco de sal."],
+ ["Uruguay","Uruguay","🇺🇾","Montevideo","América del Sur","Su bandera tiene un sol dorado con cara."],
+ ["México","Mexico","🇲🇽","Ciudad de México","América del Norte","Su bandera tiene un águila sobre un cactus."],
+ ["Estados Unidos","United States","🇺🇸","Washington","América del Norte","Su bandera tiene 50 estrellas, una por cada estado."],
+ ["Canadá","Canada","🇨🇦","Ottawa","América del Norte","Su bandera tiene una hoja de arce roja."],
+ ["España","Spain","🇪🇸","Madrid","Europa","De ahí viene el idioma español."],
+ ["Francia","France","🇫🇷","París","Europa","En París está la Torre Eiffel."],
+ ["Italia","Italy","🇮🇹","Roma","Europa","Tiene forma de bota y ahí nació la pizza."],
+ ["Alemania","Germany","🇩🇪","Berlín","Europa","Ahí se inventó la imprenta de libros."],
+ ["Reino Unido","United Kingdom","🇬🇧","Londres","Europa","De ahí viene el idioma inglés."],
+ ["Rusia","Russia","🇷🇺","Moscú","Europa y Asia","Es el país más grande del mundo."],
+ ["China","China","🇨🇳","Pekín","Asia","Tiene una muralla gigante que se ve desde muy lejos."],
+ ["Japón","Japan","🇯🇵","Tokio","Asia","Es un país de islas; su bandera es un círculo rojo como el sol."],
+ ["India","India","🇮🇳","Nueva Delhi","Asia","Tiene muchísima gente: más de mil millones de personas."],
+ ["Egipto","Egypt","🇪🇬","El Cairo","África","Ahí están las pirámides, hechas hace miles de años."],
+ ["Sudáfrica","South Africa","🇿🇦","Pretoria","África","Tiene tres capitales, no una sola."],
+ ["Australia","Australia","🇦🇺","Canberra","Oceanía","Ahí viven los canguros y los koalas."],
+ ["Nueva Zelanda","New Zealand","🇳🇿","Wellington","Oceanía","Ahí vive el kiwi, un pájaro que no vuela."],
+ ["Islandia","Iceland","🇮🇸","Reikiavik","Europa","Tiene volcanes y también glaciares de hielo."]
+].map(function(a){return{es:a[0],en:a[1],flag:a[2],cap:a[3],cont:a[4],fact:a[5]}});
+COUNTRIES.forEach(function(ct){
+  var b=document.createElement("button");b.className="ball";
+  b.innerHTML="<span class='flag'>"+ct.flag+"</span><span class='nm'>"+ct.es+"</span><span class='cap'>"+ct.cap+"</span>";
+  b.onclick=function(){
+    $("countryMsg").innerHTML="<b>"+ct.flag+" "+ct.es+"</b> · en inglés <span class='en'>"+ct.en+"</span><br>Capital: <b>"+ct.cap+"</b> · Está en "+ct.cont+".<br>💡 "+ct.fact;
+    speak(ct.en,"en-US");
+  };
+  $("balls").appendChild(b);
+});
+var lastCountryQ=-1;
+function countryQuiz(){
+  var i;do{i=rnd(COUNTRIES.length)}while(i===lastCountryQ);lastCountryQ=i;
+  var ct=COUNTRIES[i],type=rnd(3),others=shuffle(COUNTRIES.filter(function(x){return x!==ct})).slice(0,3);
+  $("chelpbox").className="helpbox";$("cmsg").textContent="Elegí una respuesta. Sin apuro.";
+  if(type===0){
+    $("cq").innerHTML=ct.flag+" ¿De qué país es esta bandera?";
+    makeQuiz($("copts"),[ct.es].concat(others.map(function(x){return x.es})),ct.es,null,$("cmsg"));
+    $("chelpbox").innerHTML="💡 Está en "+ct.cont+" y su capital es "+ct.cap+".";
+  }else if(type===1){
+    $("cq").textContent="¿Cuál es la capital de "+ct.es+" "+ct.flag+"?";
+    makeQuiz($("copts"),[ct.cap].concat(others.map(function(x){return x.cap})),ct.cap,null,$("cmsg"));
+    $("chelpbox").innerHTML="💡 "+ct.fact;
+  }else{
+    $("cq").innerHTML="¿Cómo se dice <b>"+ct.es+"</b> en inglés?";
+    makeQuiz($("copts"),[ct.en].concat(others.map(function(x){return x.en})),ct.en,function(){speak(ct.en,"en-US")},$("cmsg"));
+    $("chelpbox").innerHTML="💡 Empieza con la letra «"+ct.en[0]+"».";
+  }
+}
+$("cnext").onclick=countryQuiz;
+$("chelp").onclick=function(){$("chelpbox").classList.add("on")};
+countryQuiz();
+
+/* Strategy: gain friendly territories by answering */
+var STRAT_NAMES=["Argentina","Brasil","Bolivia","Perú","Chile","Uruguay","México","España","Francia","Italia","Egipto","Japón","China","India","Canadá","Australia","Islandia","Alemania","Rusia"];
+var stratMine,stratTarget=-1;
+function stratReset(){
+  stratMine=new Array(20).fill(false);stratMine[15]=true;stratTarget=-1;
+  $("stratQ").classList.add("hidden");
+  $("stratMsg").innerHTML="Sos <b>Paraguay 🇵🇾</b> (abajo a la izquierda). Tocá un vecino con borde amarillo.";
+  drawStrat();
+}
+function stratReachable(i){
+  if(stratMine[i])return false;
+  var r=Math.floor(i/5),c=i%5;
+  return [[1,0],[-1,0],[0,1],[0,-1]].some(function(d){
+    var rr=r+d[0],cc=c+d[1];return rr>=0&&rr<4&&cc>=0&&cc<5&&stratMine[rr*5+cc]});
+}
+function drawStrat(){
+  var el=$("strat");el.innerHTML="";
+  for(var i=0;i<20;i++){
+    var b=document.createElement("button");
+    if(i===15){b.innerHTML="<span class='flag'>🇵🇾</span>Paraguay<br>(vos)";b.className="mine"}
+    else{
+      var ct=COUNTRIES.filter(function(x){return x.es===STRAT_NAMES[i<15?i:i-1]})[0];
+      b.innerHTML="<span class='flag'>"+ct.flag+"</span>"+ct.es+(stratMine[i]?"<br>🤝 amigo":"");
+      if(stratMine[i])b.className="mine";else if(stratReachable(i))b.className="reach";
+    }
+    (function(i){b.onclick=function(){stratTap(i)}})(i);
+    el.appendChild(b);
+  }
+}
+function stratTap(i){
+  if(stratMine[i]){$("stratMsg").textContent="Ese territorio ya es tu amigo. 🤝 Elegí uno con borde amarillo.";return}
+  if(!stratReachable(i)){$("stratMsg").textContent="Ese está lejos todavía. Primero sumá a los vecinos con borde amarillo.";return}
+  stratTarget=i;
+  var ct=COUNTRIES.filter(function(x){return x.es===STRAT_NAMES[i<15?i:i-1]})[0];
+  var kind=rnd(2),q,ans,opts;
+  if(kind===0){
+    q="Para sumar a "+ct.flag+" "+ct.es+" a tu equipo: ¿cuál es su capital?";
+    ans=ct.cap;opts=[ans].concat(shuffle(COUNTRIES.filter(function(x){return x!==ct})).slice(0,3).map(function(x){return x.cap}));
+  }else{
+    var a=3+rnd(9),bb=3+rnd(9);q="Para sumar a "+ct.flag+" "+ct.es+": ¿cuánto es "+a+" × "+bb+"?";
+    ans=a*bb;opts=numOptions(ans,12);
+  }
+  $("stratQ").classList.remove("hidden");
+  $("stratQText").textContent=q;
+  makeQuiz($("stratOpts"),opts,ans,function(){
+    stratMine[stratTarget]=true;$("stratQ").classList.add("hidden");drawStrat();
+    var count=stratMine.filter(Boolean).length;
+    $("stratMsg").innerHTML=count>=20
+      ?"<b>¡Todos son tus amigos! 🎉</b> Ganaste con conocimiento, sin pelear. <span class='en'>You win, Rafael!</span>"
+      :"<b>"+ct.es+" se sumó a tu equipo 🤝</b> Llevás "+count+" de 20 territorios amigos.";
+    if(count>=20)addStar(3);
+  },$("stratMsg"));
+  $("stratMsg").textContent="Respondé tranquilo. Si no sale, probás otra vez: no perdés nada.";
+}
+$("stratReset").onclick=stratReset;
+stratReset();
+
+var HISTORY=[
+ "La Guerra de la Triple Alianza (1864–1870) enfrentó a Paraguay contra Brasil, Argentina y Uruguay. Fue muy dura para Paraguay, y hoy los cuatro países son vecinos que comercian y juegan al fútbol juntos.",
+ "La Primera Guerra Mundial (1914–1918) fue entre muchos países de Europa. Al terminar, los países crearon organizaciones para hablar antes de pelear.",
+ "La Segunda Guerra Mundial (1939–1945) fue la guerra más grande de la historia. Después, los países crearon la ONU para cuidar la paz del mundo.",
+ "La Guerra Fría no fue una guerra con batallas entre Estados Unidos y la Unión Soviética: compitieron con cohetes, deportes y tecnología. En esa época el ser humano llegó a la Luna (1969).",
+ "En la antigua Grecia, las ciudades peleaban entre sí, pero cada cuatro años paraban para los Juegos Olímpicos. De ahí vienen los Juegos Olímpicos de hoy.",
+ "La Guerra del Chaco (1932–1935) fue entre Paraguay y Bolivia. Hoy ambos países son amigos y comparten el río Paraguay.",
+ "Los vikingos navegaban en barcos largos y llegaron a América mucho antes que Colón, hace más de mil años.",
+ "El Imperio romano duró más de mil años y dejó caminos, acueductos y el idioma del que viene el español.",
+ "Dato tranquilo: la bandera de Paraguay es una de las pocas del mundo con un escudo distinto de cada lado."
+];
+var histIdx=rnd(HISTORY.length);
+function showHist(){$("histMsg").textContent="📜 "+HISTORY[histIdx]}
+$("histNext").onclick=function(){histIdx=(histIdx+1)%HISTORY.length;showHist();addStar(0)};
+showHist();
+document.querySelectorAll("[data-cmode]").forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll("[data-cmode]").forEach(function(x){x.setAttribute("aria-pressed","false")});
+    b.setAttribute("aria-pressed","true");
+    ["explore","quiz","strategy","history"].forEach(function(m){$("c-"+m).classList.toggle("hidden",m!==b.getAttribute("data-cmode"))});
+  };
+});
+
+/* ================= PLANETS ================= */
+var PLANETS=[
+ {es:"Mercurio",en:"Mercury",color:"#b8a89a",size:18,dist:"58 millones de km del Sol",fact:"Es el planeta más chico y el más rápido: su año dura solo 88 días."},
+ {es:"Venus",en:"Venus",color:"#e8c47a",size:26,dist:"108 millones de km del Sol",fact:"Es el planeta más caliente y gira al revés que los demás."},
+ {es:"Tierra",en:"Earth",color:"#5aa7d6",size:28,dist:"150 millones de km del Sol",fact:"Nuestro planeta: el único que conocemos con vida y océanos de agua."},
+ {es:"Marte",en:"Mars",color:"#d67a4a",size:22,dist:"228 millones de km del Sol",fact:"El planeta rojo. Ahí hay robots exploradores trabajando ahora."},
+ {es:"Júpiter",en:"Jupiter",color:"#d9b48a",size:52,dist:"779 millones de km del Sol",fact:"El más grande de todos: entran más de 1.000 Tierras adentro. Su mancha roja es una tormenta gigante."},
+ {es:"Saturno",en:"Saturn",color:"#e3cf9e",size:46,dist:"1.430 millones de km del Sol",fact:"Famoso por sus anillos de hielo y piedritas. Flotaría en una bañera gigante."},
+ {es:"Urano",en:"Uranus",color:"#9fd8d4",size:36,dist:"2.870 millones de km del Sol",fact:"Gira acostado de costado, como una pelota rodando."},
+ {es:"Neptuno",en:"Neptune",color:"#5a7fd6",size:34,dist:"4.500 millones de km del Sol",fact:"El más lejano y con los vientos más fuertes del sistema solar."}
+];
+var orbit=$("orbit"),sun=document.createElement("div");sun.className="sun";sun.title="Sol · Sun";orbit.appendChild(sun);
+PLANETS.forEach(function(pl,i){
+  var b=document.createElement("button");b.className="planet";
+  b.innerHTML="<span class='orb' style='width:"+pl.size+"px;height:"+pl.size+"px;background:"+pl.color+"'></span>"+pl.es;
+  b.onclick=function(){
+    document.querySelectorAll(".planet").forEach(function(x){x.classList.remove("sel")});b.classList.add("sel");
+    $("planetMsg").innerHTML="<b>"+(i+1)+". "+pl.es+"</b> · en inglés <span class='en'>"+pl.en+"</span><br>Está a "+pl.dist+".<br>💡 "+pl.fact;
+    speak(pl.en,"en-US");
+  };
+  orbit.appendChild(b);
+});
+var lastPlanetQ=-1;
+function planetQuiz(){
+  var i;do{i=rnd(PLANETS.length)}while(i===lastPlanetQ);lastPlanetQ=i;
+  var pl=PLANETS[i],type=rnd(3),others=shuffle(PLANETS.filter(function(x){return x!==pl})).slice(0,3);
+  $("phelpbox").className="helpbox";$("pmsg").textContent="Elegí una respuesta, sin apuro.";
+  if(type===0){
+    $("pq").textContent="¿Qué planeta es el número "+(i+1)+" desde el Sol?";
+    makeQuiz($("popts"),[pl.es].concat(others.map(function(x){return x.es})),pl.es,null,$("pmsg"));
+    $("phelpbox").innerHTML="💡 El orden es: "+PLANETS.map(function(x){return x.es}).join(", ")+".";
+  }else if(type===1){
+    $("pq").innerHTML="¿Cómo se dice <b>"+pl.es+"</b> en inglés?";
+    makeQuiz($("popts"),[pl.en].concat(others.map(function(x){return x.en})),pl.en,function(){speak(pl.en,"en-US")},$("pmsg"));
+    $("phelpbox").innerHTML="💡 Empieza con «"+pl.en[0]+"». "+pl.fact;
+  }else{
+    var other=pick(PLANETS.filter(function(x){return x!==pl}));
+    var bigger=pl.size>other.size?pl:other;
+    $("pq").textContent="¿Cuál es más grande: "+pl.es+" o "+other.es+"?";
+    makeQuiz($("popts"),[pl.es,other.es],bigger.es,null,$("pmsg"));
+    $("phelpbox").innerHTML="💡 Mirá los tamaños en el dibujo de arriba. Júpiter es el más grande de todos y Mercurio el más chico.";
+  }
+}
+$("pnext").onclick=planetQuiz;
+$("phelp").onclick=function(){$("phelpbox").classList.add("on")};
+planetQuiz();
+</script>
+<script>
+"use strict";
+/* ================= MATH ================= */
+var mathMode="mix",mathAns=null,mathHelpHTML="",lastMathKey="";
+function fracHTML(n,d){return "<span class='frac'><span class='n'>"+n+"</span><span class='dn'>"+d+"</span></span>"}
+function dots(n){var s="";for(var i=0;i<n;i++)s+="● ";return s}
+function genMath(){
+  var mode=mathMode==="mix"?pick(["mul","mul","div","div","frac","word"]):mathMode;
+  var q,visual="",help,ans,opts,key,tries=0;
+  do{
+    tries++;
+    if(mode==="mul"){
+      var a=3+rnd(10),b=3+rnd(10); // 3..12
+      if(Math.random()<0.3){a=12+rnd(40);b=3+rnd(7)}
+      ans=a*b;q=a+" × "+b+" = ?";key=q;
+      var rows=Math.min(b,12),per=Math.min(a,15),grid="";
+      for(var r2=0;r2<rows;r2++)grid+="<div class='dots'>"+dots(per)+"</div>";
+      visual="<div class='groups'><div class='group'>"+grid+"<div>"+b+" filas de "+a+"</div></div></div>";
+      var part1=Math.floor(b/2),part2=b-part1;
+      help="<b>Paso a paso:</b><ol><li>"+a+" × "+b+" es sumar "+a+", "+b+" veces.</li>"+
+        "<li>Partilo en dos: "+a+" × "+part1+" = "+(a*part1)+" y "+a+" × "+part2+" = "+(a*part2)+".</li>"+
+        "<li>Sumá: "+(a*part1)+" + "+(a*part2)+" = <b>"+ans+"</b>.</li></ol>La respuesta es <b>"+ans+"</b>.";
+      opts=numOptions(ans,Math.max(6,Math.round(ans*0.2)));
+    }else if(mode==="div"){
+      var d=3+rnd(10),res=3+rnd(12),total=d*res;
+      ans=res;q=total+" ÷ "+d+" = ?";key=q;
+      var groups="";
+      for(var g=0;g<d;g++)groups+="<div class='group'><div class='dots'>"+dots(res)+"</div><div>grupo "+(g+1)+"</div></div>";
+      visual="<div class='groups'>"+groups+"</div>";
+      help="<b>Paso a paso:</b><ol><li>Dividir es repartir en partes iguales: "+total+" cosas en "+d+" grupos.</li>"+
+        "<li>Buscá un número que multiplicado por "+d+" dé "+total+": probá "+d+" × "+res+" = "+total+". ¡Ese es!</li>"+
+        "<li>En el dibujo hay "+d+" grupos con "+res+" puntos cada uno.</li></ol>La respuesta es <b>"+ans+"</b>.";
+      opts=numOptions(ans,5);
+    }else if(mode==="frac"){
+      var den=pick([2,3,4,5,6,8,10]),num=1+rnd(den-1),kind=rnd(3);
+      var bar="<div class='fracbar'>";
+      for(var s2=0;s2<den;s2++)bar+="<div class='"+(s2<num?"fill":"")+"'></div>";
+      bar+="</div>";
+      if(kind===0){
+        ans=num+"/"+den;q="¿Qué fracción está pintada?";key=q+num;
+        visual=bar;
+        help="<b>Paso a paso:</b><ol><li>Contá las partes iguales: hay "+den+". Ese número va abajo.</li>"+
+          "<li>Contá las partes pintadas: hay "+num+". Ese va arriba.</li></ol>La fracción es <b>"+fracHTML(num,den)+"</b>.";
+        var set=[ans];while(set.length<4){var n2=1+rnd(den),d2=pick([2,3,4,5,6,8,10]);var f=n2+"/"+d2;if(set.indexOf(f)<0)set.push(f)}
+        opts=set.map(function(f){var p=f.split("/");return fracHTML(p[0],p[1])});
+        ans=fracHTML(num,den);
+      }else if(kind===1){
+        var whole=pick([12,16,20,24,30,40,60]);
+        while(whole%den!==0)whole+=den;
+        ans=whole*num/den;q="¿Cuánto es "+fracHTML(num,den)+" de "+whole+"?";key=q;
+        visual=bar;
+        help="<b>Paso a paso:</b><ol><li>Dividí "+whole+" en "+den+" partes iguales: "+whole+" ÷ "+den+" = "+(whole/den)+" cada parte.</li>"+
+          "<li>Tomá "+num+" parte"+(num>1?"s":"")+": "+num+" × "+(whole/den)+" = <b>"+ans+"</b>.</li></ol>La respuesta es <b>"+ans+"</b>.";
+        opts=numOptions(ans,Math.max(3,Math.round(ans*0.3)));
+      }else{
+        var den2=den,num2=1+rnd(den-1);
+        if(num2===num)num2=num%den+1;
+        var bigger=num>num2?num:num2;
+        ans=fracHTML(bigger,den);q="¿Cuál fracción es más grande?";key=q+num+num2;
+        visual="<div style='text-align:center;font-size:1.3rem'>"+fracHTML(num,den)+" &nbsp;o&nbsp; "+fracHTML(num2,den)+"</div>";
+        help="<b>Paso a paso:</b><ol><li>Las dos tienen el mismo número abajo ("+den+"), así que las partes son del mismo tamaño.</li>"+
+          "<li>Gana la que tiene más partes pintadas: "+bigger+" es más que "+(num>num2?num2:num)+".</li></ol>La más grande es <b>"+ans+"</b>.";
+        opts=[fracHTML(num,den),fracHTML(num2,den)];
+      }
+    }else{ // word problems
+      var w=rnd(5);
+      if(w===0){var boxes=4+rnd(9),per2=6+rnd(15);ans=boxes*per2;
+        q="Hay "+boxes+" cajas con "+per2+" figuritas cada una. ¿Cuántas figuritas hay en total?";key=q;
+        help="<b>Paso a paso:</b><ol><li>Son grupos iguales: "+boxes+" grupos de "+per2+".</li><li>Eso es "+boxes+" × "+per2+" = <b>"+ans+"</b>.</li></ol>Hay <b>"+ans+"</b> figuritas.";
+      }else if(w===1){var kids=3+rnd(7),each=4+rnd(9),tot=kids*each;ans=each;
+        q="Se reparten "+tot+" caramelos en partes iguales entre "+kids+" chicos. ¿Cuántos recibe cada uno?";key=q;
+        var gr="";for(var g2=0;g2<kids;g2++)gr+="<div class='group'><div class='dots'>"+dots(each)+"</div></div>";
+        visual="<div class='groups'>"+gr+"</div>";
+        help="<b>Paso a paso:</b><ol><li>Repartir en partes iguales es dividir: "+tot+" ÷ "+kids+".</li><li>"+kids+" × "+each+" = "+tot+", así que cada uno recibe <b>"+ans+"</b>.</li></ol>";
+      }else if(w===2){var price=pick([1500,2000,2500,3000,4500,5000,7500]),qty=2+rnd(6);ans=price*qty;
+        q="Un cuaderno cuesta "+price.toLocaleString("es")+" guaraníes. ¿Cuánto cuestan "+qty+" cuadernos?";key=q;
+        help="<b>Paso a paso:</b><ol><li>Multiplicá: "+price.toLocaleString("es")+" × "+qty+".</li><li>"+price.toLocaleString("es")+" × "+qty+" = <b>"+ans.toLocaleString("es")+"</b> guaraníes.</li></ol>";
+      }else if(w===3){var pages=pick([60,80,90,100,120,150]),perDay=pick([5,6,10,12,15]);while(pages%perDay!==0)perDay++;
+        ans=pages/perDay;q="Un libro tiene "+pages+" páginas y Rafael lee "+perDay+" por día. ¿En cuántos días lo termina?";key=q;
+        help="<b>Paso a paso:</b><ol><li>Dividí: "+pages+" ÷ "+perDay+".</li><li>"+perDay+" × "+ans+" = "+pages+", así que tarda <b>"+ans+"</b> días.</li></ol>";
+      }else{var start=200+rnd(600),spent=50+rnd(150);ans=start-spent;
+        q="Rafael tenía "+start+" puntos en un juego y usó "+spent+" para una pista. ¿Cuántos puntos le quedan?";key=q;
+        help="<b>Paso a paso:</b><ol><li>Restá: "+start+" − "+spent+".</li><li>"+start+" − "+spent+" = <b>"+ans+"</b> puntos.</li></ol>";
+      }
+      opts=numOptions(ans,Math.max(5,Math.round(ans*0.15)));
+    }
+  }while(key===lastMathKey&&tries<8);
+  lastMathKey=key;mathAns=ans;mathHelpHTML=help;
+  $("mq").innerHTML=q;
+  $("mvisual").innerHTML=visual;
+  $("mhelpbox").className="helpbox";$("mhelpbox").innerHTML="";
+  $("mmsg").textContent="Elegí la respuesta. Sin reloj, sin apuro.";
+  makeQuiz($("mopts"),opts,ans,function(){speak("Well done","en-US")},$("mmsg"));
+}
+document.querySelectorAll("[data-math]").forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll("[data-math]").forEach(function(x){x.setAttribute("aria-pressed","false")});
+    b.setAttribute("aria-pressed","true");mathMode=b.getAttribute("data-math");genMath();
+  };
+});
+$("mnext").onclick=genMath;
+$("mhelp").onclick=function(){
+  var box=$("mhelpbox");box.innerHTML=mathHelpHTML;box.classList.add("on");
+  $("mmsg").innerHTML="Acá está la ayuda paso a paso. Ahora tocá la respuesta para ganar tu estrella. ⭐";
+};
+genMath();
+
+/* ================= ENGLISH ================= */
+var PHRASES=[
+ ["Your turn","Tu turno"],["Good move!","¡Buena jugada!"],["Check!","¡Jaque!"],["Checkmate","Jaque mate"],
+ ["Well done!","¡Muy bien!"],["Try again","Probá otra vez"],["I need help","Necesito ayuda"],["Let's play","Vamos a jugar"],
+ ["Thank you","Gracias"],["Please","Por favor"],["Hello, friend","Hola, amigo"],["See you soon","Nos vemos pronto"]
+];
+PHRASES.forEach(function(p){
+  var b=document.createElement("button");b.className="phrase";
+  b.innerHTML="<span class='enp en'>"+p[0]+"</span><span class='esp'>"+p[1]+"</span>";
+  b.onclick=function(){speak(p[0],"en-US")};
+  $("phrases").appendChild(b);
+});
+var WORDS=[
+ ["Red","Rojo","🔴"],["Blue","Azul","🔵"],["Green","Verde","🟢"],["Yellow","Amarillo","🟡"],
+ ["Black","Negro","⚫"],["White","Blanco","⚪"],["One","Uno","1️⃣"],["Two","Dos","2️⃣"],
+ ["Three","Tres","3️⃣"],["Four","Cuatro","4️⃣"],["Five","Cinco","5️⃣"],["Ten","Diez","🔟"],
+ ["Star","Estrella","⭐"],["Planet","Planeta","🪐"],["Country","País","🌍"],["King","Rey","♚"]
+];
+WORDS.forEach(function(w){
+  var b=document.createElement("button");b.className="phrase";
+  b.innerHTML="<span class='enp'>"+w[2]+" <span class='en'>"+w[0]+"</span></span><span class='esp'>"+w[1]+"</span>";
+  b.onclick=function(){speak(w[0],"en-US")};
+  $("words").appendChild(b);
+});
+var ALL_WORDS=WORDS.map(function(w){return{en:w[0],es:w[1]}})
+  .concat(Object.keys(PIECE_EN).map(function(t){return{en:PIECE_EN[t],es:PIECE_ES[t]}}))
+  .concat(PLANETS.map(function(p){return{en:p.en,es:p.es}}));
+var lastEng=-1;
+function engQuiz(){
+  var i;do{i=rnd(ALL_WORDS.length)}while(i===lastEng);lastEng=i;
+  var w=ALL_WORDS[i],others=shuffle(ALL_WORDS.filter(function(x){return x!==w})).slice(0,3);
+  $("ehelpbox").className="helpbox";$("emsg").textContent="Sin examen: si no sale, probás otra vez.";
+  if(Math.random()<0.5){
+    $("eq").innerHTML="¿Cómo se dice <b>"+w.es+"</b> en inglés?";
+    makeQuiz($("eopts"),[w.en].concat(others.map(function(x){return x.en})),w.en,function(){speak(w.en,"en-US")},$("emsg"));
+    $("ehelpbox").innerHTML="💡 Empieza con la letra «"+w.en[0]+"» y tiene "+w.en.length+" letras.";
+  }else{
+    $("eq").innerHTML="¿Qué significa <span class='en'>"+w.en+"</span>?";
+    makeQuiz($("eopts"),[w.es].concat(others.map(function(x){return x.es})),w.es,function(){speak(w.en,"en-US")},$("emsg"));
+    $("ehelpbox").innerHTML="💡 <span class='en'>"+w.en+"</span> empieza con «"+w.en[0]+"». Tocá la tarjeta de arriba para escucharla si la voz está prendida.";
+  }
+}
+$("enext").onclick=engQuiz;
+$("ehelp").onclick=function(){$("ehelpbox").classList.add("on")};
+engQuiz();
+</script>
+<script>
+"use strict";
+/* ================= PLATFORM ISLAND (own character & world) ================= */
+var cv=$("game"),ctx=cv.getContext("2d");
+var PLATFORMS=[
+ {x:0,y:360,w:520,h:60},{x:560,y:320,w:180,h:24},{x:790,y:260,w:180,h:24},
+ {x:1020,y:330,w:220,h:24},{x:1290,y:270,w:180,h:24},{x:1520,y:210,w:180,h:24},
+ {x:1750,y:300,w:240,h:24},{x:2040,y:240,w:180,h:24},{x:2270,y:340,w:420,h:80}
+];
+var isleStarsArr,player,keys={},rafId=null,islePaused=false,pendingStar=null;
+function isleReset(){
+  isleStarsArr=[{x:300,y:300},{x:640,y:270},{x:870,y:210},{x:1370,y:220},{x:1600,y:160},{x:2400,y:280}]
+    .map(function(s){return{x:s.x,y:s.y,taken:false}});
+  player={x:60,y:300,vx:0,vy:0,w:34,h:44,ground:false,face:1,safeX:60,safeY:300};
+  pendingStar=null;islePaused=false;$("isleQ").classList.add("hidden");
+  updateIsleCount();drawIsle();
+}
+function updateIsleCount(){
+  var n=isleStarsArr.filter(function(s){return s.taken}).length;
+  $("isleStars").textContent=n+" / "+isleStarsArr.length;
+}
+function drawIsle(){
+  var cam=Math.max(0,Math.min(player.x-380,2690-960));
+  var sky=ctx.createLinearGradient(0,0,0,420);sky.addColorStop(0,"#a8d8f0");sky.addColorStop(1,"#e6f4e3");
+  ctx.fillStyle=sky;ctx.fillRect(0,0,960,420);
+  ctx.fillStyle="#fff6c9";ctx.beginPath();ctx.arc(860,64,34,0,7);ctx.fill();
+  ctx.fillStyle="#ffffffcc";
+  [120,420,700].forEach(function(cx,i){var x=((cx-cam*0.3)%1100+1100)%1100-60,y=52+i*30;
+    ctx.beginPath();ctx.ellipse(x,y,52,18,0,0,7);ctx.ellipse(x+36,y+4,38,14,0,0,7);ctx.fill();});
+  ctx.fillStyle="#9ccb9b";
+  for(var h=0;h<6;h++){var hx=h*480-cam*0.55;ctx.beginPath();ctx.ellipse(hx,392,300,120,0,Math.PI,0);ctx.fill();}
+  PLATFORMS.forEach(function(p){
+    var x=p.x-cam;if(x+p.w<0||x>960)return;
+    ctx.fillStyle="#8a6844";ctx.fillRect(x,p.y,p.w,p.h);
+    ctx.fillStyle="#5da85f";ctx.fillRect(x,p.y,p.w,14);
+    ctx.fillStyle="#4c9450";for(var g=8;g<p.w;g+=26)ctx.fillRect(x+g,p.y-5,4,7);
+  });
+  // flag at the end
+  var fx=2560-cam;ctx.fillStyle="#7a5c3e";ctx.fillRect(fx,240,6,100);
+  ctx.fillStyle="#4a7fb5";ctx.beginPath();ctx.moveTo(fx+6,242);ctx.lineTo(fx+58,258);ctx.lineTo(fx+6,274);ctx.fill();
+  isleStarsArr.forEach(function(s){
+    if(s.taken)return;var x=s.x-cam;if(x<-40||x>1000)return;
+    ctx.save();ctx.translate(x,s.y);ctx.fillStyle="#f2c94c";ctx.strokeStyle="#c9971f";ctx.lineWidth=2;
+    ctx.beginPath();
+    for(var i=0;i<10;i++){var r=i%2?10:22,a=i*Math.PI/5-Math.PI/2;
+      ctx[i?"lineTo":"moveTo"](Math.cos(a)*r,Math.sin(a)*r);}
+    ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+  });
+  // Milo, the little explorer (original character)
+  var px=player.x-cam,py=player.y;
+  ctx.fillStyle="#35648f";ctx.fillRect(px+4,py+22,26,22);            // body / overalls
+  ctx.fillStyle="#f2c19b";ctx.beginPath();ctx.arc(px+17,py+13,13,0,7);ctx.fill(); // face
+  ctx.fillStyle="#4f9a6a";ctx.beginPath();ctx.arc(px+17,py+9,14,Math.PI,0);ctx.fill(); // cap
+  ctx.fillRect(px+17+(player.face>0?2:-22),py+7,20,5);               // cap brim
+  ctx.fillStyle="#22304a";ctx.beginPath();ctx.arc(px+17+player.face*5,py+13,2.4,0,7);ctx.fill(); // eye
+  ctx.fillStyle="#c97b84";ctx.fillRect(px-2,py+24,9,16);             // backpack
+  ctx.fillStyle="#5a3d24";ctx.fillRect(px+5,py+42,10,6);ctx.fillRect(px+20,py+42,10,6); // shoes
+}
+function isleStep(){
+  if(!islePaused){
+    var speed=3.4;
+    player.vx=(keys.left?-speed:0)+(keys.right?speed:0);
+    if(player.vx)player.face=player.vx>0?1:-1;
+    if(keys.jump&&player.ground){player.vy=-11.5;player.ground=false}
+    player.vy=Math.min(player.vy+0.55,14);
+    player.x=Math.max(0,Math.min(player.x+player.vx,2650));
+    var prevBottom=player.y+player.h;
+    player.y+=player.vy;player.ground=false;
+    PLATFORMS.forEach(function(p){
+      if(player.x+player.w>p.x+4&&player.x<p.x+p.w-4){
+        var bottom=player.y+player.h;
+        if(player.vy>=0&&prevBottom<=p.y+8&&bottom>=p.y){
+          player.y=p.y-player.h;player.vy=0;player.ground=true;
+          player.safeX=player.x;player.safeY=player.y;
+        }
+      }
+    });
+    if(player.y>460){player.x=player.safeX;player.y=player.safeY-4;player.vy=0} // calm respawn, no losing
+    for(var i=0;i<isleStarsArr.length;i++){
+      var s=isleStarsArr[i];
+      if(!s.taken&&Math.abs(player.x+17-s.x)<36&&Math.abs(player.y+22-s.y)<46){askStar(s);break}
+    }
+  }
+  drawIsle();
+  rafId=requestAnimationFrame(isleStep);
+}
+function askStar(s){
+  pendingStar=s;islePaused=true;
+  var kind=rnd(4),q,ans,opts;
+  if(kind===0){var a=4+rnd(9),b=4+rnd(9);q="⭐ Para ganar la estrella: ¿cuánto es "+a+" × "+b+"?";ans=a*b;opts=numOptions(ans,12)}
+  else if(kind===1){var d=3+rnd(8),r=3+rnd(9);q="⭐ Para ganar la estrella: ¿cuánto es "+(d*r)+" ÷ "+d+"?";ans=r;opts=numOptions(ans,5)}
+  else if(kind===2){var w=pick(ALL_WORDS);q="⭐ ¿Cómo se dice «"+w.es+"» en inglés?";ans=w.en;
+    opts=[w.en].concat(shuffle(ALL_WORDS.filter(function(x){return x!==w})).slice(0,3).map(function(x){return x.en}))}
+  else{var ct=pick(COUNTRIES);q="⭐ ¿Cuál es la capital de "+ct.es+" "+ct.flag+"?";ans=ct.cap;
+    opts=[ct.cap].concat(shuffle(COUNTRIES.filter(function(x){return x!==ct})).slice(0,3).map(function(x){return x.cap}))}
+  $("isleQ").classList.remove("hidden");
+  $("isleQText").textContent=q;
+  $("isleMsg").textContent="Respondé tranquilo. Si no sale, probás otra vez.";
+  makeQuiz($("isleOpts"),opts,ans,function(){
+    s.taken=true;updateIsleCount();
+    var n=isleStarsArr.filter(function(x){return x.taken}).length;
+    $("isleMsg").innerHTML=n>=isleStarsArr.length
+      ?"<b>¡Juntaste todas las estrellas de la isla! 🎉</b> <span class='en'>Great job, Rafael!</span>"
+      :"<b>¡Estrella ganada! ⭐</b> Seguí explorando hacia la bandera azul.";
+    setTimeout(function(){$("isleQ").classList.add("hidden");islePaused=false;pendingStar=null},1400);
+  },$("isleMsg"));
+  $("isleQ").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+$("isleSkip").onclick=function(){
+  if(pendingStar){player.x=Math.max(0,pendingStar.x-90);player.y=pendingStar.y-60;player.vy=0}
+  $("isleQ").classList.add("hidden");islePaused=false;pendingStar=null;
+};
+$("isleReset").onclick=isleReset;
+function bindHold(id,key){
+  var b=$(id);
+  var on=function(e){e.preventDefault();keys[key]=true},off=function(){keys[key]=false};
+  b.addEventListener("pointerdown",on);b.addEventListener("pointerup",off);
+  b.addEventListener("pointerleave",off);b.addEventListener("pointercancel",off);
+}
+bindHold("btnLeft","left");bindHold("btnRight","right");bindHold("btnJump","jump");
+document.addEventListener("keydown",function(e){
+  if(!$("page-platform").classList.contains("on"))return;
+  if(e.key==="ArrowLeft")keys.left=true;
+  if(e.key==="ArrowRight")keys.right=true;
+  if(e.key==="ArrowUp"||e.key===" "){keys.jump=true;e.preventDefault()}
+});
+document.addEventListener("keyup",function(e){
+  if(e.key==="ArrowLeft")keys.left=false;
+  if(e.key==="ArrowRight")keys.right=false;
+  if(e.key==="ArrowUp"||e.key===" ")keys.jump=false;
+});
+function startPlatform(){if(rafId===null)rafId=requestAnimationFrame(isleStep)}
+function stopPlatform(){if(rafId!==null){cancelAnimationFrame(rafId);rafId=null}}
+isleReset();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
