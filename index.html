@@ -123,6 +123,20 @@ canvas#game{width:100%;height:auto;border-radius:16px;border:3px solid var(--lin
 .phrase{text-align:left;padding:16px;border-radius:16px}
 .phrase .enp{font-size:1.2rem;display:block}
 .phrase .esp{color:var(--muted);font-weight:400;display:block}
+/* Simon dice */
+.simon-head{display:flex;gap:16px;align-items:flex-start;margin:16px 0}
+.simon-face{flex:none;width:88px;height:88px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:3.1rem;background:radial-gradient(circle at 32% 28%,#ffffffcc,transparent 48%),color-mix(in srgb,var(--green) 28%,var(--card));border:3px solid var(--green)}
+.simon-bubble{flex:1;background:var(--soft);border:2px solid var(--line);border-radius:18px;padding:16px 18px;min-width:0}
+.simon-bubble .who{font-weight:800;color:var(--green-d);display:block;margin-bottom:4px}
+.simon-q{font-size:clamp(1.3rem,4.5vw,1.8rem);font-weight:800;line-height:1.35}
+.simon-meta{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.simon-opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.simon-opts button{min-height:78px;font-size:1.18rem;padding:16px 14px;line-height:1.35}
+.simon-opts button.right{background:var(--green);color:#fff;border-color:var(--green)}
+.simon-opts button.tryagain{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 18%,var(--card))}
+.simon-opts button.eliminated{opacity:.38;text-decoration:line-through}
+.simon-opts button:disabled{cursor:default}
+@media(max-width:560px){.simon-opts{grid-template-columns:1fr}.simon-face{width:68px;height:68px;font-size:2.4rem}.simon-head{gap:10px}}
 footer{text-align:center;color:var(--muted);padding:10px;font-size:.95rem}
 .hidden{display:none!important}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
@@ -155,6 +169,7 @@ footer{text-align:center;color:var(--muted);padding:10px;font-size:.95rem}
     <button data-go="chess"><span class="ic">♞</span><span class="t">Ajedrez <span class="en">Chess</span></span><span class="d">Jugá contra la compu, aprendé jugadas y mates. El inglés aparece de a poco.</span></button>
     <button data-go="countries"><span class="ic">🌍</span><span class="t">Países <span class="en">Countries</span></span><span class="d">Banderas, capitales y estrategia tranquila por turnos.</span></button>
     <button data-go="planets"><span class="ic">🪐</span><span class="t">Planetas <span class="en">Planets</span></span><span class="d">El sistema solar, su orden, tamaños y datos curiosos.</span></button>
+    <button data-go="simon"><span class="ic">🦉</span><span class="t">Simón dice <span class="en">Simon says</span></span><span class="d">Preguntas de países, planetas e historia. Con pista y respuesta si la necesitás.</span></button>
     <button data-go="math"><span class="ic">🧮</span><span class="t">Matemáticas <span class="en">Maths</span></span><span class="d">Multiplicar, dividir y fracciones, con ayuda paso a paso.</span></button>
     <button data-go="platform"><span class="ic">⭐</span><span class="t">Isla de las Estrellas</span><span class="d">Explorá, saltá y juntá estrellas respondiendo retos cortos.</span></button>
     <button data-go="english"><span class="ic">💬</span><span class="t">Inglés suave <span class="en">Easy English</span></span><span class="d">Frases del juego, colores y números. Sin examen, sin presión.</span></button>
@@ -282,6 +297,48 @@ footer{text-align:center;color:var(--muted);padding:10px;font-size:.95rem}
     <div class="msg" id="pmsg" aria-live="polite"></div>
     <div class="row"><button id="phelp">💡 Ayuda</button><span class="sp"></span><button id="pnext" class="primary">Otra pregunta ▶</button></div>
     <div class="helpbox" id="phelpbox"></div>
+  </section>
+
+  <!-- SIMON DICE -->
+  <section class="page" id="page-simon">
+    <h2>🦉 Simón dice · <span class="en">Simon says</span></h2>
+    <p class="sub">Simón, el búho tranquilo, te hace una pregunta y vos tocás una de las 4 respuestas. Sin reloj y sin perder: si no sabés, pedí una pista o mirá la respuesta para aprender.</p>
+    <p class="sub" id="simonCounts"></p>
+    <div class="tabs" role="group" aria-label="Tema de Simón dice">
+      <button data-simontopic="mix" aria-pressed="true">🎲 Mezcla</button>
+      <button data-simontopic="countries" aria-pressed="false">🌍 Países del mundo</button>
+      <button data-simontopic="planets" aria-pressed="false">🪐 Planetas</button>
+      <button data-simontopic="history" aria-pressed="false">📜 Historia de los países</button>
+    </div>
+    <div class="tabs" role="group" aria-label="Nivel de Simón dice">
+      <button data-simonlevel="easy" aria-pressed="true">🌱 Fácil</button>
+      <button data-simonlevel="medium" aria-pressed="false">🌿 Medio</button>
+      <button data-simonlevel="challenge" aria-pressed="false">⭐ Desafío</button>
+    </div>
+    <div class="simon-meta">
+      <span class="pill" id="simonTopicPill">🎲 Mezcla</span>
+      <span class="pill" id="simonProgress">Pregunta 1</span>
+      <span class="pill" id="simonStarsPill">⭐ de Simón: 0</span>
+    </div>
+    <div class="simon-head">
+      <div class="simon-face" aria-hidden="true">🦉</div>
+      <div class="simon-bubble">
+        <span class="who">Simón dice · <span class="en">Simon says</span>:</span>
+        <div class="simon-q" id="simonQ" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="simon-opts" id="simonOpts"></div>
+    <div class="msg" id="simonMsg" aria-live="polite">Elegí una respuesta, tranquilo. Si no sale, Simón te ayuda.</div>
+    <div class="helpbox" id="simonHelp"></div>
+    <div class="helpbox" id="simonExplain"></div>
+    <div class="row">
+      <button id="simonHelpBtn" class="warn">💡 Ayudame</button>
+      <button id="simonRevealBtn">👀 Mostrar respuesta</button>
+      <button id="simonListenBtn">🔊 Escuchar pregunta</button>
+      <span class="sp"></span>
+      <button id="simonNextBtn" class="primary">Otra pregunta ▶</button>
+    </div>
+    <p class="sub">«Ayudame» te da una pista y descarta dos respuestas. «Mostrar respuesta» te enseña la correcta sin castigo, y después seguís con otra pregunta.</p>
   </section>
 
   <!-- MATH -->
@@ -1155,6 +1212,299 @@ document.addEventListener("keyup",function(e){
 function startPlatform(){if(rafId===null)rafId=requestAnimationFrame(isleStep)}
 function stopPlatform(){if(rafId!==null){cancelAnimationFrame(rafId);rafId=null}}
 isleReset();
+</script>
+<script>
+"use strict";
+/* ================= SIMON DICE =================
+   Cada pregunta: [nivel, pregunta, respuesta, [incorrectas], pista, explicación] */
+var SIMON_COUNTRIES=[
+[1,"🇵🇾 ¿Cuál es la capital de Paraguay?","Asunción",["Encarnación","Ciudad del Este","Luque"],"Está junto al río Paraguay y es la ciudad más antigua del país.","Asunción es la capital de Paraguay. En inglés se escribe igual: Asuncion."],
+[1,"🇦🇷 ¿Cuál es la capital de Argentina?","Buenos Aires",["Córdoba","Rosario","Mendoza"],"Está a orillas del Río de la Plata.","Buenos Aires es la capital de Argentina."],
+[1,"🇧🇷 ¿Cuál es la capital de Brasil (Brazil)?","Brasilia",["Río de Janeiro","San Pablo","Salvador"],"No es la ciudad de la playa famosa: fue construida como capital en 1960.","Brasilia es la capital de Brasil. Río de Janeiro fue la capital antes."],
+[1,"🇨🇱 ¿Cuál es la capital de Chile?","Santiago",["Valparaíso","Concepción","Antofagasta"],"Está en un valle, cerca de la cordillera de los Andes.","Santiago es la capital de Chile."],
+[1,"🇵🇪 ¿Cuál es la capital de Perú (Peru)?","Lima",["Cusco","Arequipa","Trujillo"],"Está junto al océano Pacífico.","Lima es la capital de Perú. Cusco fue la capital del Imperio inca."],
+[1,"🇺🇾 ¿Cuál es la capital de Uruguay?","Montevideo",["Punta del Este","Salto","Colonia"],"Está sobre el Río de la Plata, frente a Buenos Aires.","Montevideo es la capital de Uruguay."],
+[1,"🇲🇽 ¿Cuál es la capital de México (Mexico)?","Ciudad de México",["Guadalajara","Cancún","Monterrey"],"Es una de las ciudades más grandes del mundo.","La Ciudad de México es la capital de México."],
+[1,"🇺🇸 ¿Cuál es la capital de Estados Unidos (United States)?","Washington",["Nueva York","Los Ángeles","Miami"],"No es la ciudad de la Estatua de la Libertad.","Washington es la capital de Estados Unidos. Nueva York es la ciudad más poblada."],
+[1,"🇨🇦 ¿Cuál es la capital de Canadá (Canada)?","Ottawa",["Toronto","Vancouver","Montreal"],"No es Toronto, aunque Toronto es más grande.","Ottawa es la capital de Canadá."],
+[1,"🇪🇸 ¿Cuál es la capital de España (Spain)?","Madrid",["Barcelona","Valencia","Sevilla"],"Está en el centro del país.","Madrid es la capital de España."],
+[1,"🇫🇷 ¿Cuál es la capital de Francia (France)?","París",["Marsella","Lyon","Niza"],"Ahí está la Torre Eiffel.","París, en inglés Paris, es la capital de Francia."],
+[1,"🇮🇹 ¿Cuál es la capital de Italia (Italy)?","Roma",["Venecia","Milán","Nápoles"],"Fue la capital del Imperio romano.","Roma, en inglés Rome, es la capital de Italia."],
+[1,"🇩🇪 ¿Cuál es la capital de Alemania (Germany)?","Berlín",["Múnich","Hamburgo","Colonia"],"Su muro famoso cayó en 1989.","Berlín, en inglés Berlin, es la capital de Alemania."],
+[1,"🇬🇧 ¿Cuál es la capital del Reino Unido (United Kingdom)?","Londres",["Dublín","Edimburgo","Cardiff"],"Ahí está el reloj Big Ben.","Londres, en inglés London, es la capital del Reino Unido."],
+[1,"🇯🇵 ¿Cuál es la capital de Japón (Japan)?","Tokio",["Kioto","Osaka","Nagoya"],"Es una de las ciudades más grandes del mundo.","Tokio, en inglés Tokyo, es la capital de Japón."],
+[1,"🇨🇳 ¿Cuál es la capital de China?","Pekín",["Shanghái","Hong Kong","Cantón"],"Ahí está la Ciudad Prohibida, un palacio enorme.","Pekín, en inglés Beijing, es la capital de China."],
+[1,"🇪🇬 ¿Cuál es la capital de Egipto (Egypt)?","El Cairo",["Alejandría","Luxor","Giza"],"Está cerca de las pirámides y del río Nilo.","El Cairo, en inglés Cairo, es la capital de Egipto."],
+[1,"🇦🇺 ¿Cuál es la capital de Australia?","Canberra",["Sídney","Melbourne","Perth"],"No es Sídney, la de la ópera con forma de velas.","Canberra es la capital de Australia. Sídney es la ciudad más conocida."],
+[1,"Una bandera blanca con un círculo rojo en el centro, como el Sol. ¿De qué país es?","Japón 🇯🇵",["China 🇨🇳","Corea del Sur 🇰🇷","Indonesia 🇮🇩"],"A ese país lo llaman «la tierra del sol naciente».","La bandera de Japón tiene un círculo rojo que representa el Sol."],
+[1,"🌎 ¿En qué continente está Paraguay?","América del Sur",["América del Norte","Europa","África"],"Está entre Brasil, Argentina y Bolivia.","Paraguay está en América del Sur, en inglés South America."],
+[1,"¿Cuál es el país más grande de América del Sur?","Brasil 🇧🇷",["Argentina 🇦🇷","Perú 🇵🇪","Colombia 🇨🇴"],"Ahí pasa el río Amazonas y se habla portugués.","Brasil es el país más grande de América del Sur."],
+[1,"¿Qué país de Europa tiene forma de bota?","Italia 🇮🇹",["España 🇪🇸","Grecia 🇬🇷","Portugal 🇵🇹"],"La «bota» parece estar pateando una isla, Sicilia.","Italia tiene forma de bota en el mapa."],
+[2,"🇧🇴 ¿Cuál es la capital constitucional de Bolivia?","Sucre",["La Paz","Santa Cruz","Cochabamba"],"La sede del gobierno está en otra ciudad, La Paz.","Sucre es la capital constitucional de Bolivia; el gobierno trabaja en La Paz."],
+[2,"🇨🇴 ¿Cuál es la capital de Colombia?","Bogotá",["Medellín","Cartagena","Cali"],"Está en las montañas, muy alto.","Bogotá es la capital de Colombia."],
+[2,"🇻🇪 ¿Cuál es la capital de Venezuela?","Caracas",["Maracaibo","Valencia","Barquisimeto"],"Está cerca del mar Caribe.","Caracas es la capital de Venezuela."],
+[2,"🇪🇨 ¿Cuál es la capital de Ecuador?","Quito",["Guayaquil","Cuenca","Ambato"],"Está muy cerca de la línea del ecuador.","Quito es la capital de Ecuador."],
+[2,"🇵🇹 ¿Cuál es la capital de Portugal?","Lisboa",["Oporto","Coímbra","Faro"],"Está junto al río Tajo, cerca del océano Atlántico.","Lisboa, en inglés Lisbon, es la capital de Portugal."],
+[2,"🇬🇷 ¿Cuál es la capital de Grecia (Greece)?","Atenas",["Tesalónica","Heraclión","Patras"],"Ahí está la Acrópolis, un templo muy antiguo.","Atenas, en inglés Athens, es la capital de Grecia."],
+[2,"🇳🇱 ¿Cuál es la capital de los Países Bajos (Netherlands)?","Ámsterdam",["Róterdam","La Haya","Utrecht"],"Es famosa por sus canales y bicicletas.","Ámsterdam, en inglés Amsterdam, es la capital de los Países Bajos."],
+[2,"🇸🇪 ¿Cuál es la capital de Suecia (Sweden)?","Estocolmo",["Gotemburgo","Malmö","Upsala"],"Está construida sobre varias islas.","Estocolmo, en inglés Stockholm, es la capital de Suecia."],
+[2,"🇳🇴 ¿Cuál es la capital de Noruega (Norway)?","Oslo",["Bergen","Trondheim","Tromsø"],"Está al fondo de un fiordo, un brazo de mar entre montañas.","Oslo es la capital de Noruega."],
+[2,"🇫🇮 ¿Cuál es la capital de Finlandia (Finland)?","Helsinki",["Tampere","Turku","Oulu"],"Está junto al mar Báltico.","Helsinki es la capital de Finlandia."],
+[2,"🇰🇷 ¿Cuál es la capital de Corea del Sur (South Korea)?","Seúl",["Busán","Incheon","Daegu"],"Empieza con la letra S.","Seúl, en inglés Seoul, es la capital de Corea del Sur."],
+[2,"🇹🇭 ¿Cuál es la capital de Tailandia (Thailand)?","Bangkok",["Chiang Mai","Phuket","Pattaya"],"Es famosa por sus templos dorados.","Bangkok es la capital de Tailandia."],
+[2,"🇰🇪 ¿Cuál es la capital de Kenia (Kenya)?","Nairobi",["Mombasa","Kisumu","Nakuru"],"Desde ahí salen los safaris para ver animales.","Nairobi es la capital de Kenia."],
+[2,"🇲🇦 ¿Cuál es la capital de Marruecos (Morocco)?","Rabat",["Casablanca","Marrakech","Fez"],"No es Casablanca, aunque es la ciudad más grande.","Rabat es la capital de Marruecos."],
+[2,"¿Qué río enorme nace en Perú y atraviesa Brasil hasta el océano Atlántico?","El Amazonas",["El Paraná","El Nilo","El Danubio"],"Es el río con más agua del mundo.","El Amazonas es el río más caudaloso del mundo y pasa por la selva de Brasil."],
+[2,"¿En qué continente está el río Nilo, uno de los más largos del mundo?","África",["Asia","América del Sur","Oceanía"],"Pasa por Egipto, junto a las pirámides.","El Nilo está en África y desemboca en el mar Mediterráneo."],
+[2,"¿Cuál es la cordillera más larga del mundo sobre la tierra?","Los Andes",["Los Alpes","El Himalaya","Las Rocosas"],"Recorre América del Sur de norte a sur.","Los Andes recorren América del Sur; ahí está el Aconcagua."],
+[2,"¿Cómo se llama el desierto cálido más grande del mundo, en el norte de África?","El Sahara",["El Gobi","Atacama","El Kalahari"],"Empieza con S y es casi tan grande como Estados Unidos.","El Sahara es el desierto cálido más grande del mundo."],
+[2,"🏔 ¿En qué país está el Aconcagua, la montaña más alta de América?","Argentina 🇦🇷",["Chile 🇨🇱","Perú 🇵🇪","Bolivia 🇧🇴"],"Está en los Andes, cerca de la frontera con Chile.","El Aconcagua está en Argentina y mide casi 7.000 metros."],
+[2,"¿Qué idioma se habla en Brasil?","Portugués",["Español","Francés","Italiano"],"Se parece al español, pero no es igual.","En Brasil se habla portugués. En inglés, Portuguese."],
+[2,"¿Cuáles son los dos idiomas oficiales de Canadá?","Inglés y francés",["Inglés y español","Francés y alemán","Inglés y portugués"],"Uno de ellos es el idioma que estás aprendiendo de a poco.","Canadá tiene dos idiomas oficiales: inglés (English) y francés (French)."],
+[2,"🦘 ¿En qué país viven los canguros y los koalas?","Australia 🇦🇺",["Nueva Zelanda 🇳🇿","Sudáfrica 🇿🇦","India 🇮🇳"],"Es un país-isla enorme en Oceanía.","Los canguros y koalas viven en Australia."],
+[3,"🇹🇷 ¿Cuál es la capital de Turquía (Turkey)?","Ankara",["Estambul","Esmirna","Antalya"],"No es Estambul, aunque Estambul es más famosa.","Ankara es la capital de Turquía. Estambul es su ciudad más grande."],
+[3,"🇲🇳 ¿Cuál es la capital de Mongolia?","Ulán Bator",["Astana","Taskent","Biskek"],"Está en Asia, entre Rusia y China.","Ulán Bator, en inglés Ulaanbaatar, es la capital de Mongolia."],
+[3,"🇳🇵 ¿Cuál es la capital de Nepal, el país del Everest?","Katmandú",["Timbu","Daca","Colombo"],"Empieza con K.","Katmandú, en inglés Kathmandu, es la capital de Nepal."],
+[3,"🇧🇹 ¿Cuál es la capital de Bután, un país chico del Himalaya?","Timbu",["Katmandú","Vientián","Nom Pen"],"Empieza con T.","Timbu, en inglés Thimphu, es la capital de Bután."],
+[3,"🇲🇲 ¿Cuál es la capital de Myanmar, en Asia?","Naipyidó",["Yangón","Bangkok","Hanói"],"Yangón fue la capital antes.","Naipyidó, en inglés Naypyidaw, es la capital de Myanmar."],
+[3,"🇪🇹 ¿Cuál es la capital de Etiopía (Ethiopia)?","Adís Abeba",["Nairobi","Jartum","Mogadiscio"],"Su nombre significa «flor nueva».","Adís Abeba, en inglés Addis Ababa, es la capital de Etiopía."],
+[3,"🇹🇿 ¿Cuál es la capital de Tanzania, en África?","Dodoma",["Dar es Salaam","Arusha","Zanzíbar"],"No es Dar es Salaam, la ciudad del puerto.","Dodoma es la capital de Tanzania."],
+[3,"🇲🇬 ¿Cuál es la capital de Madagascar, la isla grande junto a África?","Antananarivo",["Maputo","Luanda","Dakar"],"Es un nombre largo que empieza con «Antana…».","Antananarivo es la capital de Madagascar."],
+[3,"🇱🇻 ¿Cuál es la capital de Letonia (Latvia), en Europa?","Riga",["Tallin","Vilna","Varsovia"],"Es un nombre cortito de 4 letras.","Riga es la capital de Letonia."],
+[3,"🇭🇷 ¿Cuál es la capital de Croacia (Croatia)?","Zagreb",["Belgrado","Liubliana","Sarajevo"],"Empieza con Z.","Zagreb es la capital de Croacia."],
+[3,"🇬🇪 ¿Cuál es la capital de Georgia, un país entre Europa y Asia?","Tiflis",["Ereván","Bakú","Ankara"],"Empieza con T.","Tiflis, en inglés Tbilisi, es la capital de Georgia."],
+[3,"🇺🇿 ¿Cuál es la capital de Uzbekistán?","Taskent",["Almatý","Dusambé","Asjabad"],"Empieza con «Tas…».","Taskent, en inglés Tashkent, es la capital de Uzbekistán."],
+[3,"¿Cuál es el país más chico del mundo?","Ciudad del Vaticano",["Mónaco","Malta","Islandia"],"Está dentro de la ciudad de Roma, en Italia.","La Ciudad del Vaticano es el país más chico del mundo."],
+[3,"¿Cuál es la isla más grande del mundo?","Groenlandia",["Madagascar","Borneo","Nueva Guinea"],"Está en el norte, cubierta de hielo, y pertenece a Dinamarca.","Groenlandia, en inglés Greenland, es la isla más grande del mundo."],
+[3,"🌊 ¿Cuál es el océano más grande del mundo?","El Pacífico",["El Atlántico","El Índico","El Ártico"],"Baña las costas de Chile, Perú y Japón.","El océano Pacífico es el más grande; cubre casi un tercio de la Tierra."],
+[3,"¿En qué país está el desierto de Atacama, uno de los lugares más secos del mundo?","Chile 🇨🇱",["Perú 🇵🇪","Argentina 🇦🇷","México 🇲🇽"],"Está en el norte de un país largo y finito.","El desierto de Atacama está en el norte de Chile."]
+];
+var SIMON_PLANETS=[
+[1,"☀️ ¿Cuál es el planeta más cercano al Sol?","Mercurio",["Venus","Marte","La Tierra"],"Es el primero de la fila y también el más chico.","Mercurio (Mercury) es el planeta más cercano al Sol."],
+[1,"¿Cuál es el planeta más lejano del Sol?","Neptuno",["Urano","Saturno","Júpiter"],"Es el octavo, el último de la fila.","Neptuno (Neptune) es el planeta más lejano del Sol."],
+[1,"🌍 ¿En qué planeta vivimos?","La Tierra",["Marte","Venus","Júpiter"],"Es el planeta azul, con océanos.","Vivimos en la Tierra, en inglés Earth."],
+[1,"🔴 ¿Qué planeta es conocido como «el planeta rojo»?","Marte",["Venus","Mercurio","Saturno"],"Su suelo tiene un color parecido al óxido.","Marte (Mars) es el planeta rojo."],
+[1,"¿Cuál es el planeta más grande del sistema solar?","Júpiter",["Saturno","Neptuno","La Tierra"],"Adentro entrarían más de 1.000 Tierras.","Júpiter (Jupiter) es el planeta más grande."],
+[1,"🪐 ¿Qué planeta es famoso por sus anillos de hielo y piedritas?","Saturno",["Urano","Marte","Venus"],"Sus anillos se ven con un telescopio chico.","Saturno (Saturn) es famoso por sus anillos."],
+[1,"¿Cuál es el planeta más caliente?","Venus",["Mercurio","Marte","La Tierra"],"Su aire espeso guarda el calor como una frazada.","Venus es el planeta más caliente, aunque Mercurio está más cerca del Sol."],
+[1,"¿Cuál es el planeta más chico?","Mercurio",["Marte","Venus","Neptuno"],"Es apenas un poco más grande que nuestra Luna.","Mercurio (Mercury) es el planeta más chico."],
+[1,"¿Qué planeta es el tercero desde el Sol?","La Tierra",["Venus","Marte","Mercurio"],"El orden empieza: Mercurio, Venus… y sigue el nuestro.","La Tierra (Earth) es el tercer planeta desde el Sol."],
+[1,"¿Qué planeta es el cuarto desde el Sol, justo después de la Tierra?","Marte",["Venus","Júpiter","Mercurio"],"Es el planeta rojo.","Marte (Mars) es el cuarto planeta desde el Sol."],
+[1,"☀️ ¿Qué es el Sol?","Una estrella",["Un planeta","Una luna","Un cometa"],"Brilla con luz propia, como las estrellas de la noche.","El Sol (Sun) es una estrella; los planetas giran a su alrededor."],
+[1,"🌙 ¿Cómo se llama el satélite natural de la Tierra?","La Luna",["Titán","Europa","Fobos"],"La vemos de noche y cambia de forma en el cielo.","La Luna, en inglés Moon, gira alrededor de la Tierra."],
+[1,"¿Cómo se dice Tierra en inglés?","Earth",["Mars","Moon","Sun"],"Empieza con la letra E.","Tierra en inglés se dice Earth."],
+[1,"¿Cómo se dice Marte en inglés?","Mars",["Mercury","Venus","Earth"],"Se parece mucho a su nombre en español.","Marte en inglés se dice Mars."],
+[1,"🌌 ¿Cómo se llama la galaxia donde está nuestro sistema solar?","La Vía Láctea",["Andrómeda","La Nebulosa de Orión","El Cinturón de Kuiper"],"En noches muy oscuras se ve como una franja de leche en el cielo.","Vivimos en la galaxia Vía Láctea, en inglés Milky Way."],
+[1,"¿Cuántos planetas hay en el sistema solar?","8",["7","9","10"],"Contalos: de Mercurio a Neptuno.","Hay 8 planetas. Plutón es un planeta enano."],
+[2,"¿En qué planeta un año dura solo 88 días?","Mercurio",["Venus","Marte","La Tierra"],"Es el que gira más rápido alrededor del Sol.","Mercurio tarda solo 88 días en dar la vuelta al Sol."],
+[2,"¿Qué planeta gira «al revés» comparado con casi todos los demás?","Venus",["Marte","Júpiter","Saturno"],"Ahí el Sol saldría por el oeste.","Venus gira al revés: su rotación es retrógrada."],
+[2,"¿Qué es la Gran Mancha Roja de Júpiter?","Una tormenta gigante",["Un volcán","Un océano","Una montaña"],"Lleva siglos girando en las nubes de Júpiter.","La Gran Mancha Roja es una tormenta gigante de Júpiter."],
+[2,"¿Qué planeta gira acostado de costado, como una pelota rodando?","Urano",["Neptuno","Saturno","Venus"],"Su eje está casi tumbado.","Urano (Uranus) gira acostado de costado."],
+[2,"¿En qué planeta soplan los vientos más fuertes del sistema solar?","Neptuno",["Júpiter","Marte","Venus"],"Es el planeta más lejano y de color azul fuerte.","Neptuno tiene los vientos más fuertes conocidos."],
+[2,"¿Entre qué dos planetas está el cinturón de asteroides?","Marte y Júpiter",["La Tierra y Marte","Júpiter y Saturno","Venus y la Tierra"],"Está después del planeta rojo y antes del gigante.","El cinturón de asteroides está entre Marte y Júpiter."],
+[2,"¿Qué es Plutón hoy para los astrónomos?","Un planeta enano",["Un planeta grande","Una luna de Neptuno","Una estrella"],"Es chiquito y está muy lejos, más allá de Neptuno.","Plutón (Pluto) es un planeta enano."],
+[2,"¿Cuál es la luna más grande del sistema solar, que gira alrededor de Júpiter?","Ganímedes",["Titán","Europa","La Luna"],"Es incluso más grande que el planeta Mercurio.","Ganímedes es la luna más grande y gira alrededor de Júpiter."],
+[2,"¿Cómo se llama la luna más grande de Saturno?","Titán",["Encélado","Tritón","Ío"],"Tiene una atmósfera espesa, algo raro en una luna.","Titán (Titan) es la luna más grande de Saturno."],
+[2,"¿Cómo se llaman las dos lunas chiquitas de Marte?","Fobos y Deimos",["Titán y Europa","Ío y Ganímedes","Luna y Sol"],"Sus nombres vienen de personajes de la mitología griega.","Las lunas de Marte se llaman Fobos y Deimos."],
+[2,"🌋 ¿En qué planeta está el Monte Olimpo, el volcán más grande conocido?","Marte",["Venus","La Tierra","Mercurio"],"Está en el planeta rojo.","El Monte Olimpo está en Marte y es altísimo."],
+[2,"¿Cuánto tarda más o menos la luz del Sol en llegar a la Tierra?","Unos 8 minutos",["Un segundo","Una hora","Un día"],"La luz viaja rapidísimo, pero el Sol está muy lejos.","La luz del Sol tarda unos 8 minutos en llegar a la Tierra."],
+[2,"¿Por qué hay estaciones del año en la Tierra?","Porque el eje de la Tierra está inclinado",["Porque el Sol se apaga un poco","Porque la Luna tapa el Sol","Porque la Tierra se acerca y se aleja mucho"],"La Tierra gira como un trompo un poco inclinado.","Las estaciones pasan porque el eje de la Tierra está inclinado."],
+[2,"🌑 En un eclipse de Sol, ¿qué se pone entre el Sol y la Tierra?","La Luna",["Marte","Una nube gigante","Venus"],"Es nuestro satélite natural.","En un eclipse solar, la Luna tapa el Sol por un rato."],
+[3,"¿Qué luna de Júpiter tiene una capa de hielo y probablemente un océano escondido debajo?","Europa",["Ío","Calisto","Titán"],"Su nombre es también el de un continente.","Europa es una luna helada de Júpiter con un océano bajo el hielo."],
+[3,"¿Qué luna de Saturno larga chorros de agua y hielo al espacio?","Encélado",["Titán","Rea","Tritón"],"Es una luna blanca y brillante.","Encélado larga chorros de agua desde su polo sur."],
+[3,"¿Cómo se llama la luna más grande de Neptuno?","Tritón",["Titán","Europa","Fobos"],"Gira al revés de como gira Neptuno.","Tritón es la luna más grande de Neptuno."],
+[3,"¿Cómo se llama la zona de objetos helados que está más allá de Neptuno?","El Cinturón de Kuiper",["El cinturón de asteroides","La Vía Láctea","La nube de tormentas"],"Ahí vive Plutón con muchos otros cuerpos helados.","El Cinturón de Kuiper está más allá de Neptuno."],
+[3,"☄️ ¿Cada cuántos años vuelve más o menos el cometa Halley?","Cada 76 años",["Cada 10 años","Cada 200 años","Cada 5 años"],"La última vez pasó en 1986.","El cometa Halley vuelve cada 76 años más o menos."],
+[3,"¿Cuál fue el primer satélite artificial puesto en órbita, en 1957?","Sputnik 1",["Apolo 11","Hubble","Voyager 1"],"Lo lanzó la Unión Soviética y hacía «bip, bip».","El Sputnik 1 fue el primer satélite artificial, en 1957."],
+[3,"¿Quién fue la primera persona en caminar sobre la Luna, en 1969?","Neil Armstrong",["Yuri Gagarin","Buzz Aldrin","Valentina Tereshkova"],"Dijo que era «un pequeño paso para un hombre».","Neil Armstrong caminó primero sobre la Luna en 1969."],
+[3,"🛰 ¿Alrededor de qué gira la Estación Espacial Internacional?","De la Tierra",["De la Luna","De Marte","Del Sol directamente"],"Ahí viven astronautas por meses.","La Estación Espacial Internacional gira alrededor de la Tierra."],
+[3,"¿De qué gas está hecha casi toda la atmósfera espesa de Venus?","Dióxido de carbono",["Oxígeno","Nitrógeno","Helio"],"Es el mismo gas que largamos al respirar.","La atmósfera de Venus es casi todo dióxido de carbono y guarda mucho calor."],
+[3,"¿Por qué Marte se ve rojo?","Porque su suelo tiene óxido de hierro, como herrumbre",["Porque está cubierto de lava","Porque refleja el Sol rojo","Porque tiene mares rojos"],"Es el mismo color de un metal oxidado.","Marte es rojo por el óxido de hierro de su suelo."]
+];
+var SIMON_HISTORY=[
+[1,"🇵🇾 ¿En qué año se independizó Paraguay?","1811",["1870","1537","1900"],"Fue en el mes de mayo, y por eso hay feriados el 14 y 15 de mayo.","Paraguay se independizó en 1811."],
+[1,"¿En qué año se fundó Asunción, la capital de Paraguay?","1537",["1811","1492","1600"],"Fue hace casi 500 años, en el siglo XVI.","Asunción se fundó en 1537 y es una de las ciudades más antiguas de América del Sur."],
+[1,"🇦🇷 ¿En qué año declaró Argentina su independencia?","1816",["1810","1825","1853"],"Fue un 9 de julio, en la ciudad de Tucumán.","Argentina declaró su independencia el 9 de julio de 1816."],
+[1,"🇧🇷 ¿En qué año se independizó Brasil de Portugal?","1822",["1500","1889","1816"],"Su grito famoso fue «¡Independencia o muerte!», junto a un río.","Brasil se independizó en 1822."],
+[1,"🇨🇱 ¿En qué año se proclamó la independencia de Chile?","1818",["1810","1821","1833"],"Fue un 12 de febrero, un año después de cruzar los Andes.","Chile proclamó su independencia en 1818."],
+[1,"🇵🇪 ¿En qué año se proclamó la independencia de Perú?","1821",["1535","1816","1879"],"La proclamó José de San Martín en Lima, un 28 de julio.","Perú proclamó su independencia en 1821."],
+[1,"🇺🇸 ¿En qué año declaró Estados Unidos su independencia?","1776",["1492","1865","1900"],"Su fiesta nacional es el 4 de julio.","Estados Unidos declaró su independencia en 1776."],
+[1,"🇫🇷 ¿En qué año empezó la Revolución francesa?","1789",["1648","1815","1905"],"Ese año la gente de París tomó una fortaleza llamada la Bastilla.","La Revolución francesa empezó en 1789."],
+[1,"¿Qué civilización antigua construyó las pirámides de Giza?","Los egipcios",["Los romanos","Los mayas","Los vikingos"],"Vivían junto al río Nilo.","Los antiguos egipcios construyeron las pirámides hace más de 4.000 años."],
+[1,"¿En qué país nacieron los Juegos Olímpicos antiguos?","Grecia 🇬🇷",["Italia 🇮🇹","Egipto 🇪🇬","Francia 🇫🇷"],"Se hacían en una ciudad llamada Olimpia.","Los Juegos Olímpicos nacieron en la antigua Grecia."],
+[1,"¿Qué pueblo construyó Machu Picchu, en las montañas de Perú?","Los incas",["Los aztecas","Los egipcios","Los romanos"],"Su capital era Cusco.","Los incas construyeron Machu Picchu."],
+[1,"¿Qué país construyó una muralla gigante para protegerse, hace muchos siglos?","China 🇨🇳",["Japón 🇯🇵","India 🇮🇳","Rusia 🇷🇺"],"La muralla es tan larga que cruza montañas y desiertos.","La Gran Muralla está en China y se construyó durante siglos."],
+[1,"¿En qué año llegó Cristóbal Colón a América?","1492",["1537","1700","1066"],"Salió de España con tres barcos: la Niña, la Pinta y la Santa María.","Colón llegó a América en 1492."],
+[1,"🌙 ¿En qué año caminó una persona por primera vez sobre la Luna?","1969",["1957","1986","2001"],"Fue con la misión Apolo 11.","La primera caminata lunar fue en 1969."],
+[1,"¿En qué año se creó la ONU, la organización de países que cuida la paz?","1945",["1918","1969","2000"],"Fue justo al terminar la Segunda Guerra Mundial.","La ONU se creó en 1945 para que los países hablen y cuiden la paz."],
+[1,"¿Quién ayudó a difundir los libros en Europa con una imprenta de tipos móviles?","Johannes Gutenberg",["Leonardo da Vinci","Isaac Newton","Galileo Galilei"],"Vivía en Alemania, hace unos 570 años.","Gutenberg desarrolló la imprenta de tipos móviles en Europa y los libros se hicieron más baratos."],
+[1,"¿Qué ciudad fue la capital del Imperio romano?","Roma",["Atenas","París","Londres"],"Hoy es la capital de Italia.","Roma fue la capital del Imperio romano."],
+[1,"¿Contra qué país vecino fue la Guerra del Chaco, que terminó con un acuerdo de paz?","Bolivia 🇧🇴",["Argentina 🇦🇷","Brasil 🇧🇷","Uruguay 🇺🇾"],"Hoy Paraguay y ese país son vecinos amigos.","La Guerra del Chaco fue entre Paraguay y Bolivia, y terminó con la paz en los años 30."],
+[2,"🇺🇾 ¿En qué año declaró Uruguay su independencia?","1825",["1811","1830","1900"],"Fue un 25 de agosto; el reconocimiento llegó en 1828.","Uruguay declaró su independencia en 1825 y fue reconocido en 1828."],
+[2,"🇧🇴 ¿En qué año se independizó Bolivia?","1825",["1810","1879","1952"],"Lleva el nombre de Simón Bolívar.","Bolivia se independizó en 1825."],
+[2,"🇨🇴 ¿En qué año empezó el proceso de independencia de Colombia, un 20 de julio?","1810",["1492","1886","1819"],"Ese día se recuerda con un florero famoso en Bogotá.","Colombia recuerda el 20 de julio de 1810 como inicio de su independencia."],
+[2,"🇻🇪 ¿En qué año declaró Venezuela su independencia?","1811",["1821","1498","1830"],"Fue el mismo año que Paraguay.","Venezuela declaró su independencia en 1811."],
+[2,"🇪🇨 ¿En qué año logró Ecuador su independencia, tras la batalla de Pichincha?","1822",["1534","1830","1810"],"Fue un 24 de mayo, cerca de Quito.","Ecuador logró su independencia en 1822."],
+[2,"🇲🇽 ¿En qué año se consumó la independencia de México?","1821",["1810","1910","1521"],"El proceso había empezado en 1810.","La independencia de México se consumó en 1821."],
+[2,"🇵🇦 ¿De qué país se separó Panamá en 1903?","Colombia 🇨🇴",["Costa Rica 🇨🇷","Venezuela 🇻🇪","Ecuador 🇪🇨"],"Ese país también tiene a Bogotá como capital.","Panamá se separó de Colombia en 1903."],
+[2,"🇨🇺 ¿En qué año nació la República de Cuba como país independiente?","1902",["1492","1959","1898"],"Fue unos años después de terminar el dominio español.","La República de Cuba nació en 1902."],
+[2,"🇮🇳 ¿En qué año se independizó la India del Reino Unido?","1947",["1857","1914","1969"],"Mahatma Gandhi fue una figura muy importante de ese proceso pacífico.","La India se independizó en 1947."],
+[2,"¿Quién fue el primer presidente de Sudáfrica elegido por voto de todas las personas, en 1994?","Nelson Mandela",["Mahatma Gandhi","Martin Luther King","Winston Churchill"],"Pasó muchos años preso y después trabajó por la reconciliación.","Nelson Mandela fue presidente de Sudáfrica desde 1994."],
+[2,"¿En qué año cayó el Muro de Berlín, que dividía una ciudad de Alemania?","1989",["1945","1961","2000"],"La gente lo cruzó y lo empezó a desarmar con martillos.","El Muro de Berlín cayó en 1989."],
+[2,"¿En qué año se reunificó Alemania en un solo país?","1990",["1949","1989","1975"],"Fue un año después de la caída del Muro.","Alemania se reunificó en 1990."],
+[2,"🇮🇹 ¿En qué año se unificó Italia como un solo reino?","1861",["476","1492","1946"],"Antes estaba dividida en muchos estados chicos.","Italia se unificó en 1861."],
+[2,"🇬🇷 ¿En qué año empezó la guerra de independencia de Grecia contra el Imperio otomano?","1821",["1453","1912","1830"],"Su día nacional es el 25 de marzo.","Grecia empezó su independencia en 1821."],
+[2,"🇹🇷 ¿En qué año se proclamó la República de Turquía?","1923",["1453","1918","1950"],"Su fundador fue Mustafa Kemal Atatürk.","La República de Turquía se proclamó en 1923."],
+[2,"🇨🇦 ¿En qué año se formó Canadá como país, con la Confederación?","1867",["1776","1931","1900"],"Su fiesta nacional es el 1 de julio.","Canadá se formó en 1867."],
+[2,"🇦🇺 ¿En qué año se unieron las colonias de Australia en un solo país?","1901",["1788","1945","1851"],"Fue justo al empezar el siglo XX.","Australia se federó como un solo país en 1901."],
+[2,"¿Qué país fue el primero del mundo en permitir votar a las mujeres, en 1893?","Nueva Zelanda 🇳🇿",["Estados Unidos 🇺🇸","Reino Unido 🇬🇧","Francia 🇫🇷"],"Es el país del pájaro kiwi.","Nueva Zelanda fue el primer país donde las mujeres pudieron votar, en 1893."],
+[3,"¿Qué pueblo de Mesopotamia creó una de las primeras escrituras, la cuneiforme?","Los sumerios",["Los egipcios","Los fenicios","Los griegos"],"Escribían sobre tablillas de arcilla.","Los sumerios crearon la escritura cuneiforme hace más de 5.000 años."],
+[3,"¿Qué rey de Babilonia es famoso por un código de leyes grabado en piedra?","Hammurabi",["Alejandro Magno","Julio César","Ramsés II"],"Su código es uno de los más antiguos que se conocen.","Hammurabi fue rey de Babilonia y su código de leyes es muy antiguo."],
+[3,"¿De qué reino era Alejandro Magno, el conquistador de la antigua Grecia?","Macedonia",["Esparta","Atenas","Roma"],"Su maestro fue el filósofo Aristóteles.","Alejandro Magno era rey de Macedonia."],
+[3,"¿Quién fue el primer emperador de Roma, desde el año 27 antes de Cristo?","Augusto",["Julio César","Nerón","Constantino"],"Antes se llamaba Octavio.","Augusto fue el primer emperador romano."],
+[3,"¿Qué emperador fundó Constantinopla como nueva capital romana en el año 330?","Constantino",["Augusto","Justiniano","Carlomagno"],"La ciudad llevó su nombre.","Constantino fundó Constantinopla, hoy Estambul, en el año 330."],
+[3,"¿Quién unificó a los pueblos mongoles en 1206 y creó un imperio enorme en Asia?","Gengis Kan",["Atila","Tamerlán","Kublai Kan"],"Su nieto Kublai gobernó después en China.","Gengis Kan unificó a los mongoles en 1206."],
+[3,"¿Cómo se llamaba la capital de los mexicas (aztecas), donde hoy está la Ciudad de México?","Tenochtitlan",["Cusco","Palenque","Chichén Itzá"],"Estaba construida sobre un lago, con calzadas.","Tenochtitlan fue la capital mexica."],
+[3,"¿Cuál era la capital del Imperio inca?","Cusco",["Lima","Quito","La Paz"],"Hoy es una ciudad de Perú, cerca de Machu Picchu.","Cusco fue la capital del Imperio inca."],
+[3,"¿En qué país antiguo se inventó el papel?","China 🇨🇳",["Egipto 🇪🇬","Grecia 🇬🇷","India 🇮🇳"],"También inventaron la brújula y la pólvora.","El papel se inventó en la antigua China."],
+[3,"🧭 ¿En qué país antiguo se inventó la brújula?","China 🇨🇳",["Portugal 🇵🇹","Italia 🇮🇹","Arabia Saudita 🇸🇦"],"Primero la usaron para orientarse en tierra y después en el mar.","La brújula se inventó en la antigua China."],
+[3,"¿En qué ciudad se hicieron los primeros Juegos Olímpicos modernos, en 1896?","Atenas",["París","Londres","Roma"],"Es la capital del país donde nacieron los juegos antiguos.","Los primeros Juegos Olímpicos modernos fueron en Atenas, en 1896."],
+[3,"⚽ ¿Qué país ganó el primer Mundial de fútbol, en 1930?","Uruguay 🇺🇾",["Brasil 🇧🇷","Argentina 🇦🇷","Italia 🇮🇹"],"El Mundial se jugó en su capital, Montevideo.","Uruguay ganó el primer Mundial de fútbol en 1930."],
+[3,"¿En qué año firmaron Paraguay y Brasil el Tratado de Itaipú para construir la represa?","1973",["1870","1984","2000"],"La represa empezó a generar energía en 1984.","El Tratado de Itaipú se firmó en 1973."],
+[3,"¿Qué acuerdo de 1959 dice que la Antártida es solo para la ciencia y la paz?","El Tratado Antártico",["El Tratado de Itaipú","El Acuerdo de París","El Tratado de Versalles"],"Lo firmaron 12 países al principio.","El Tratado Antártico, de 1959, reserva la Antártida para la ciencia y la paz."]
+];
+var SIMON_TOPICS={
+  countries:{label:"🌍 Países del mundo",list:SIMON_COUNTRIES},
+  planets:{label:"🪐 Planetas",list:SIMON_PLANETS},
+  history:{label:"📜 Historia de los países",list:SIMON_HISTORY}
+};
+var SIMON_ALL=[];
+Object.keys(SIMON_TOPICS).forEach(function(key){
+  SIMON_TOPICS[key].list.forEach(function(q){
+    SIMON_ALL.push({topic:key,level:q[0],q:q[1],answer:q[2],wrong:q[3],hint:q[4],explain:q[5]});
+  });
+});
+$("simonCounts").textContent="Hay "+SIMON_ALL.length+" preguntas para descubrir: "+
+  SIMON_COUNTRIES.length+" de países, "+SIMON_PLANETS.length+" de planetas y "+
+  SIMON_HISTORY.length+" de historia. No se repiten hasta terminar la vuelta.";
+var simonTopic="mix",simonLevel="easy",simonDeck=[],simonPos=0,simonCurrent=null;
+var simonAnswered=false,simonHelpUsed=false,simonRound=0,simonStars=0,simonLastQ="";
+function simonPool(){
+  return SIMON_ALL.filter(function(item){
+    if(simonTopic!=="mix"&&item.topic!==simonTopic)return false;
+    if(simonLevel==="easy")return item.level===1;
+    if(simonLevel==="medium")return item.level<=2;
+    return item.level>=2;
+  });
+}
+function simonBuildDeck(){
+  simonDeck=shuffle(simonPool());simonPos=0;
+  if(simonDeck.length>1&&simonDeck[0].q===simonLastQ){
+    var t=simonDeck[0];simonDeck[0]=simonDeck[1];simonDeck[1]=t;
+  }
+}
+function simonNext(){
+  if(simonPos>=simonDeck.length)simonBuildDeck();
+  simonCurrent=simonDeck[simonPos++];simonLastQ=simonCurrent.q;
+  simonAnswered=false;simonHelpUsed=false;simonRound++;
+  $("simonTopicPill").textContent=SIMON_TOPICS[simonCurrent.topic].label;
+  $("simonProgress").textContent="Pregunta "+simonPos+" de "+simonDeck.length+" sin repetir";
+  $("simonStarsPill").textContent="⭐ de Simón: "+simonStars;
+  $("simonQ").textContent=simonCurrent.q;
+  $("simonHelp").className="helpbox";$("simonHelp").innerHTML="";
+  $("simonExplain").className="helpbox";$("simonExplain").innerHTML="";
+  $("simonMsg").textContent="Elegí una respuesta, tranquilo. Si no sale, tocá «Ayudame».";
+  $("simonHelpBtn").disabled=false;$("simonRevealBtn").disabled=false;
+  $("simonNextBtn").textContent="Otra pregunta ▶";
+  var opts=$("simonOpts");opts.innerHTML="";
+  shuffle([simonCurrent.answer].concat(simonCurrent.wrong)).forEach(function(opt){
+    var b=document.createElement("button");b.textContent=opt;
+    b.setAttribute("data-answer",opt===simonCurrent.answer?"1":"0");
+    b.onclick=function(){simonTap(b,opt)};
+    opts.appendChild(b);
+  });
+}
+function simonFinish(correct){
+  simonAnswered=true;
+  var buttons=$("simonOpts").querySelectorAll("button");
+  buttons.forEach(function(b){
+    b.disabled=true;
+    if(b.getAttribute("data-answer")==="1")b.classList.add("right");
+  });
+  $("simonHelpBtn").disabled=true;$("simonRevealBtn").disabled=true;
+  var box=$("simonExplain");
+  box.innerHTML=(correct?"⭐ <b>¡Respuesta correcta!</b> ":"👀 <b>La respuesta es: "+simonCurrent.answer+".</b> ")+simonCurrent.explain;
+  box.classList.add("on");
+  $("simonNextBtn").textContent="Siguiente pregunta ▶";
+}
+function simonTap(btn,opt){
+  if(simonAnswered||btn.disabled)return;
+  if(opt===simonCurrent.answer){
+    simonStars++;addStar(1);
+    $("simonStarsPill").textContent="⭐ de Simón: "+simonStars;
+    $("simonMsg").innerHTML="<b>"+pick(PRAISE)+"</b> Simón está contento. 🦉";
+    speak("Well done","en-US");
+    simonFinish(true);
+  }else{
+    btn.disabled=true;btn.classList.add("tryagain");
+    $("simonMsg").textContent=pick(GENTLE)+" Podés probar con otra o tocar «Ayudame». No perdiste nada.";
+  }
+}
+$("simonHelpBtn").onclick=function(){
+  if(!simonCurrent||simonAnswered)return;
+  var box=$("simonHelp");
+  box.innerHTML="💡 <b>Pista de Simón:</b> "+simonCurrent.hint;
+  box.classList.add("on");
+  if(simonHelpUsed){
+    $("simonMsg").textContent="Ahí está la pista otra vez. Quedan dos respuestas para elegir, tranquilo.";
+    return;
+  }
+  simonHelpUsed=true;
+  var wrongButtons=[];
+  $("simonOpts").querySelectorAll("button").forEach(function(b){
+    if(b.getAttribute("data-answer")==="0"&&!b.disabled)wrongButtons.push(b);
+  });
+  shuffle(wrongButtons).slice(0,2).forEach(function(b){
+    b.disabled=true;b.classList.add("eliminated");
+    b.textContent=b.textContent+"  ✕";
+  });
+  $("simonMsg").textContent="Simón descartó dos respuestas. Ahora quedan dos: elegí tranquilo.";
+};
+$("simonRevealBtn").onclick=function(){
+  if(!simonCurrent||simonAnswered)return;
+  $("simonMsg").innerHTML="Está bien mirar la respuesta para aprender. <span class='en'>Good learning, Rafael!</span> Después seguimos con otra pregunta.";
+  simonFinish(false);
+};
+$("simonNextBtn").onclick=function(){
+  $("simonNextBtn").textContent="Otra pregunta ▶";
+  simonNext();
+};
+$("simonListenBtn").onclick=function(){
+  if(!simonCurrent)return;
+  if(!voiceOn){
+    $("simonMsg").textContent="La voz está apagada. Si querés escucharla, prendé «Voz» arriba de todo.";
+    return;
+  }
+  speak(simonCurrent.q,"es-ES");
+};
+document.querySelectorAll("[data-simontopic]").forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll("[data-simontopic]").forEach(function(x){x.setAttribute("aria-pressed","false")});
+    b.setAttribute("aria-pressed","true");
+    simonTopic=b.getAttribute("data-simontopic");
+    simonRound=0;simonBuildDeck();simonNext();
+  };
+});
+document.querySelectorAll("[data-simonlevel]").forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll("[data-simonlevel]").forEach(function(x){x.setAttribute("aria-pressed","false")});
+    b.setAttribute("aria-pressed","true");
+    simonLevel=b.getAttribute("data-simonlevel");
+    simonRound=0;simonBuildDeck();simonNext();
+  };
+});
+simonBuildDeck();
+simonNext();
 </script>
 <script>
 if ("serviceWorker" in navigator) {

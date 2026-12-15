@@ -1,4 +1,4 @@
-const CACHE = "rafael-ajedrez-paises-planetas-v1";
+const CACHE = "rafael-ajedrez-paises-planetas-v2";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
